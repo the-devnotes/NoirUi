@@ -4,14 +4,13 @@ Custom Roblox UI library dengan tema monokrom (hitam-putih minimal).
 
 ## File di Repository
 
-- `NoirUI.luau` — versi library utama saat ini
-- `NoirUI_v3.luau` — versi v3 dengan Splash, Activity Monitor, Section container, dan sistem Icon/Glyph
+- `NoirUI.luau` — library utama (v3: Splash, Activity Monitor, Section container, dan sistem Icon/Glyph)
 - `template_NoirUI.luau` — template siap pakai untuk membuat script baru dengan NoirUI
 
 ## Pemakaian Dasar
 
 ```lua
-local NoirUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/the-devnotes/NoirUi/master/NoirUI_v3.luau"))()
+local NoirUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/the-devnotes/NoirUi/master/NoirUI.luau"))()
 
 local Window = NoirUI:CreateWindow({
 	Title = "ClipperHub",
@@ -38,7 +37,7 @@ Section:AddButton({
 
 Lihat [template_NoirUI.luau](template_NoirUI.luau) untuk contoh lengkap (termasuk Splash screen, Toggle, Slider, Dropdown, Label, dan Activity Monitor).
 
-## API Reference (`NoirUI_v3.luau`)
+## API Reference (`NoirUI.luau`)
 
 ### `NoirUI:Splash(opts)`
 Menampilkan splash screen sebelum window utama dibuat.
@@ -76,7 +75,7 @@ Menampilkan notifikasi di pojok kanan bawah.
 ### `NoirUI:CreateActivityMonitor(opts)`
 Menampilkan floating monitor (FPS + Ping). Mengembalikan objek dengan method `.Destroy()`.
 
-## Daftar Icon & Glyph (`NoirUI_v3.luau`)
+## Daftar Icon & Glyph (`NoirUI.luau`)
 
 - **Asset Roblox (`ImageLabel`)**: `"home"`, `"settings"`, `"play"`, `"close"`, `"minus"`, `"chevronDown"`, `"search"`, `"chat"`, `"backpack"`, `"report"`, `"friends"`, `"leaderboard"`
 - **Glyph Unicode**: `"activity"`, `"gauge"`, `"wifi"`, `"bolt"`, `"shield"`, `"info"`, `"dot"`
