@@ -50,6 +50,7 @@ local DEFAULT_LOGO = "rbxassetid://102269948329032"
 local DEFAULT_DISCORD = "https://discord.gg/qvbU2m8Bvk"
 local DEFAULT_YOUTUBE = "https://youtube.com/@lang-clipper"
 local DEFAULT_BG_URL = "https://raw.githubusercontent.com/the-devnotes/NoirUi/master/bg_v1.jpg"
+local DEFAULT_PRESENCE_URL = "https://clipperhub-loader.vercel.app/api/presence"
 local CARD_TRANSPARENCY = 0.28
 
 local function resolveImageAsset(source, imgLabel)
@@ -1033,8 +1034,12 @@ function NoirUI:CreateWindow(config)
 		self:CreateStatsHUD()
 	end
 
-	if type(config.PresenceUrl) == "string" and config.PresenceUrl ~= "" then
-		startPresencePolling(config.PresenceUrl)
+	local presenceUrl = config.PresenceUrl
+	if presenceUrl == nil then
+		presenceUrl = DEFAULT_PRESENCE_URL
+	end
+	if type(presenceUrl) == "string" and presenceUrl ~= "" then
+		startPresencePolling(presenceUrl)
 	end
 
 	if config.DefaultTabs ~= false then
