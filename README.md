@@ -58,15 +58,22 @@ Menampilkan splash screen sebelum window utama dibuat.
 - `OnComplete` (`function`) — callback setelah splash selesai
 
 ### `NoirUI:CreateWindow(opts)`
-Membuat window utama (draggable, tombol minimize ke floating icon & tombol close).
+Membuat window utama (responsif mobile/desktop, draggable, sidebar buka/tutup terpisah dari area konten, minimize ke floating icon & close).
 - `Title` (`string`)
 - `SubTitle` (`string`, opsional)
-- `Icon` (`string`, opsional — dipakai juga sebagai ikon default tombol floating)
+- `Icon` (`string`, opsional — default logo Clipper Hub `rbxassetid://102269948329032`)
+- `Size` (`UDim2`, opsional — otomatis responsif jika tidak diisi)
+- `SidebarOpen` (`boolean`, default `true` — state awal sidebar)
+- `BackgroundImage` (`string`, opsional — `rbxassetid://...`, hanya mengisi area konten/section, **sidebar tidak ikut terkena gambar**)
+- `BackgroundImageTransparency` (`number`, default `0.72`)
 - `ToggleKey` (`Enum.KeyCode`, opsional — shortcut PC untuk buka/tutup window, mis. `Enum.KeyCode.RightShift`)
 
 Method & properti tambahan pada `Window`:
 - `Window:SetVisible(bool)` — tampilkan / sembunyikan window utama
 - `Window:Toggle()` — toggle buka/tutup window utama
+- `Window:SetSidebarOpen(bool)` — buka / tutup sidebar
+- `Window:ToggleSidebar()` — toggle buka/tutup sidebar
+- `Window:SetBackgroundImage(assetId, transparency?)` — ganti / hapus gambar background area konten
 - `Window:EditOpenButton(opts)` — kustomisasi tombol floating icon-only (`44×44`, drag-vs-tap threshold `10px`):
   - `Icon` (`string`)
   - `Size` (`UDim2`)
@@ -76,6 +83,8 @@ Method & properti tambahan pada `Window`:
   - `Draggable` (`boolean`)
   - `Enabled` (`boolean`)
 - `Window.OpenButton` — referensi `TextButton` floating
+- `Window.Sidebar` — referensi `Frame` sidebar
+- `Window.BackgroundImage` — referensi `ImageLabel` background area konten
 
 ### `Window:CreateTab(opts)`
 Membuat tab baru di sidebar.
@@ -105,4 +114,4 @@ Menampilkan floating monitor (FPS + Ping). Mengembalikan objek dengan method `.D
 - **Default Window & Floating Icon**: `rbxassetid://102269948329032` (Clipper Hub logo)
 - **Custom Asset (`ImageLabel`)**: mendukung string `rbxassetid://...` dan `rbxasset://...` langsung
 - **Asset Roblox (`ImageLabel`)**: `"home"`, `"settings"`, `"play"`, `"close"`, `"minus"`, `"chevronDown"`, `"search"`, `"chat"`, `"backpack"`, `"report"`, `"friends"`, `"leaderboard"`
-- **Glyph Unicode**: `"activity"`, `"gauge"`, `"wifi"`, `"bolt"`, `"shield"`, `"info"`, `"dot"`
+- **Glyph Unicode**: `"activity"`, `"gauge"`, `"wifi"`, `"bolt"`, `"shield"`, `"info"`, `"dot"`, `"menu"`

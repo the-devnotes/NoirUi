@@ -144,6 +144,7 @@ local Glyphs = {
 	shield   = "◈",
 	info     = "ℹ",
 	dot      = "●",
+	menu     = "≡",
 }
 
 NoirUI.Icons = Icons
@@ -616,8 +617,27 @@ end
 -- ================================================================
 -- WINDOW
 -- ================================================================
+local function getResponsiveWindowSize()
+	local cam = workspace.CurrentCamera
+	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+	local isMobile = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	if isMobile then
+		local w = math.clamp(math.floor(vp.X * 0.88), 320, 560)
+		local h = math.clamp(math.floor(vp.Y * 0.82), 260, 420)
+		return UDim2.new(0, w, 0, h), math.clamp(math.floor(w * 0.30), 116, 152)
+	end
+	local w = math.min(Theme.WindowSize.X.Offset, math.floor(vp.X * 0.9))
+	local h = math.min(Theme.WindowSize.Y.Offset, math.floor(vp.Y * 0.85))
+	return UDim2.new(0, w, 0, h), Theme.SidebarWidth
+end
+
 function NoirUI:CreateWindow(opts)
 	opts = opts or {}
+
+	local initialSize, sidebarWidth = getResponsiveWindowSize()
+	if opts.Size then
+		initialSize = opts.Size
+	end
 
 	local screenGui = registerGui(new("ScreenGui", {
 		Name = "NoirUI",
@@ -631,7 +651,8 @@ function NoirUI:CreateWindow(opts)
 		BackgroundColor3 = Theme.Background,
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0.5, 0),
-		Size = Theme.WindowSize,
+		Size = initialSize,
+		ClipsDescendants = true,
 		Parent = screenGui,
 	})
 	corner(main, Theme.CornerRadiusLg)
@@ -640,6 +661,7 @@ function NoirUI:CreateWindow(opts)
 	local topbar = new("Frame", {
 		BackgroundColor3 = Theme.Surface,
 		Size = UDim2.new(1, 0, 0, 48),
+		ZIndex = 4,
 		Parent = main,
 	})
 	corner(topbar, Theme.CornerRadiusLg)
@@ -647,61 +669,89 @@ function NoirUI:CreateWindow(opts)
 		BackgroundColor3 = Theme.Surface,
 		Position = UDim2.new(0, 0, 1, -14),
 		Size = UDim2.new(1, 0, 0, 14),
+		ZIndex = 4,
+		Parent = topbar,
+	})
+	new("Frame", {
+		BackgroundColor3 = Theme.Stroke,
+		Position = UDim2.new(0, 0, 1, -1),
+		Size = UDim2.new(1, 0, 0, 1),
+		ZIndex = 5,
 		Parent = topbar,
 	})
 
+	local sidebarBtn = new("TextButton", {
+		Name = "SidebarToggle",
+		BackgroundColor3 = Theme.SurfaceAlt,
+		Position = UDim2.new(0, 12, 0.5, -14),
+		Size = UDim2.new(0, 28, 0, 28),
+		Text = "",
+		AutoButtonColor = false,
+		ZIndex = 5,
+		Parent = topbar,
+	})
+	corner(sidebarBtn, Theme.CornerRadiusSm)
+	renderIcon(sidebarBtn, "menu", UDim2.new(0, 14, 0, 14), Theme.TextPrimary, UDim2.new(0.5, -7, 0.5, -7)).ZIndex = 6
+
 	local defaultLogo = "rbxassetid://102269948329032"
 	local windowIcon = opts.Icon or defaultLogo
-	local titleX = 16
+	local titleX = 48
 	if windowIcon then
-		renderIcon(topbar, windowIcon, UDim2.new(0, 20, 0, 20), Theme.TextPrimary, UDim2.new(0, 16, 0.5, -10))
-		titleX = 44
+		local logoInst = renderIcon(topbar, windowIcon, UDim2.new(0, 20, 0, 20), Theme.TextPrimary, UDim2.new(0, 48, 0.5, -10))
+		logoInst.ZIndex = 5
+		titleX = 76
 	end
 
 	new("TextLabel", {
 		BackgroundTransparency = 1,
 		Position = UDim2.new(0, titleX, 0, 6),
-		Size = UDim2.new(1, -120, 0, 18),
+		Size = UDim2.new(1, -(titleX + 86), 0, 18),
 		Font = Theme.FontBold,
 		Text = opts.Title or "NoirUI",
 		TextColor3 = Theme.TextPrimary,
 		TextSize = 15,
 		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		ZIndex = 5,
 		Parent = topbar,
 	})
 
 	new("TextLabel", {
 		BackgroundTransparency = 1,
 		Position = UDim2.new(0, titleX, 0, 24),
-		Size = UDim2.new(1, -120, 0, 14),
+		Size = UDim2.new(1, -(titleX + 86), 0, 14),
 		Font = Theme.Font,
 		Text = opts.SubTitle or "",
 		TextColor3 = Theme.TextSecondary,
 		TextSize = 11,
 		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		ZIndex = 5,
 		Parent = topbar,
 	})
 
 	local closeBtn = new("TextButton", {
 		BackgroundColor3 = Theme.SurfaceAlt,
-		Position = UDim2.new(1, -40, 0.5, -13),
-		Size = UDim2.new(0, 26, 0, 26),
+		Position = UDim2.new(1, -40, 0.5, -14),
+		Size = UDim2.new(0, 28, 0, 28),
 		Text = "",
 		AutoButtonColor = false,
+		ZIndex = 5,
 		Parent = topbar,
 	})
 	corner(closeBtn, Theme.CornerRadiusSm)
-	renderIcon(closeBtn, "close", UDim2.new(0, 11, 0, 11), Theme.TextPrimary, UDim2.new(0.5, -5.5, 0.5, -5.5))
+	renderIcon(closeBtn, "close", UDim2.new(0, 11, 0, 11), Theme.TextPrimary, UDim2.new(0.5, -5.5, 0.5, -5.5)).ZIndex = 6
 
 	local minimizeBtn = new("TextButton", {
 		BackgroundColor3 = Theme.SurfaceAlt,
-		Position = UDim2.new(1, -74, 0.5, -13),
-		Size = UDim2.new(0, 26, 0, 26),
+		Position = UDim2.new(1, -74, 0.5, -14),
+		Size = UDim2.new(0, 28, 0, 28),
 		Text = "—",
 		Font = Theme.FontBold,
 		TextColor3 = Theme.TextPrimary,
 		TextSize = 14,
 		AutoButtonColor = false,
+		ZIndex = 5,
 		Parent = topbar,
 	})
 	corner(minimizeBtn, Theme.CornerRadiusSm)
@@ -709,15 +759,19 @@ function NoirUI:CreateWindow(opts)
 	makeDraggable(main, topbar)
 
 	local sidebar = new("Frame", {
+		Name = "Sidebar",
 		BackgroundColor3 = Theme.Surface,
 		Position = UDim2.new(0, 0, 0, 48),
-		Size = UDim2.new(0, Theme.SidebarWidth, 1, -48),
+		Size = UDim2.new(0, sidebarWidth, 1, -48),
+		ClipsDescendants = true,
+		ZIndex = 3,
 		Parent = main,
 	})
 	new("Frame", {
 		BackgroundColor3 = Theme.Stroke,
 		Position = UDim2.new(1, -1, 0, 0),
 		Size = UDim2.new(0, 1, 1, 0),
+		ZIndex = 4,
 		Parent = sidebar,
 	})
 
@@ -728,6 +782,7 @@ function NoirUI:CreateWindow(opts)
 		CanvasSize = UDim2.new(0, 0, 0, 0),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollBarThickness = 0,
+		ZIndex = 4,
 		Parent = sidebar,
 	})
 	new("UIListLayout", {
@@ -741,20 +796,100 @@ function NoirUI:CreateWindow(opts)
 	})
 
 	local body = new("Frame", {
-		BackgroundTransparency = 1,
-		Position = UDim2.new(0, Theme.SidebarWidth, 0, 48),
-		Size = UDim2.new(1, -Theme.SidebarWidth, 1, -48),
+		Name = "Body",
+		BackgroundColor3 = Theme.Background,
+		Position = UDim2.new(0, sidebarWidth, 0, 48),
+		Size = UDim2.new(1, -sidebarWidth, 1, -48),
+		ClipsDescendants = true,
+		ZIndex = 1,
 		Parent = main,
 	})
+
+	local bgImage = new("ImageLabel", {
+		Name = "BodyBackground",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		ScaleType = Enum.ScaleType.Crop,
+		Image = opts.BackgroundImage or "",
+		ImageTransparency = opts.BackgroundImageTransparency or 0.72,
+		Visible = opts.BackgroundImage ~= nil and opts.BackgroundImage ~= "",
+		ZIndex = 1,
+		Parent = body,
+	})
+
+	local sidebarOpen = opts.SidebarOpen ~= false
+	local function applyLayout(animate)
+		local targetSidebarW = sidebarOpen and sidebarWidth or 0
+		local sSize = UDim2.new(0, targetSidebarW, 1, -48)
+		local bPos = UDim2.new(0, targetSidebarW, 0, 48)
+		local bSize = UDim2.new(1, -targetSidebarW, 1, -48)
+		if animate then
+			tween(sidebar, { Size = sSize })
+			tween(body, { Position = bPos, Size = bSize })
+		else
+			sidebar.Size = sSize
+			body.Position = bPos
+			body.Size = bSize
+		end
+	end
+	if not sidebarOpen then
+		applyLayout(false)
+	end
+
+	local cam = workspace.CurrentCamera
+	if cam then
+		registerConn(cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+			if not opts.Size then
+				local newSize, newSidebarW = getResponsiveWindowSize()
+				sidebarWidth = newSidebarW
+				main.Size = newSize
+				applyLayout(false)
+			end
+		end))
+	end
 
 	local window = setmetatable({
 		ScreenGui = screenGui,
 		Main = main,
+		Sidebar = sidebar,
 		TabBar = tabList,
 		Body = body,
+		BackgroundImage = bgImage,
 		Tabs = {},
 		_firstTab = true,
 	}, NoirUI)
+
+	function window:SetSidebarOpen(state)
+		sidebarOpen = state and true or false
+		applyLayout(true)
+	end
+
+	function window:ToggleSidebar()
+		sidebarOpen = not sidebarOpen
+		applyLayout(true)
+	end
+
+	function window:SetBackgroundImage(assetId, transparency)
+		if assetId and assetId ~= "" then
+			bgImage.Image = assetId
+			bgImage.ImageTransparency = transparency or bgImage.ImageTransparency
+			bgImage.Visible = true
+		else
+			bgImage.Image = ""
+			bgImage.Visible = false
+		end
+	end
+
+	registerConn(sidebarBtn.Activated:Connect(function()
+		sidebarOpen = not sidebarOpen
+		applyLayout(true)
+	end))
+	registerConn(sidebarBtn.MouseEnter:Connect(function()
+		tween(sidebarBtn, { BackgroundColor3 = Theme.SurfaceRaised }, Theme.TweenFast)
+	end))
+	registerConn(sidebarBtn.MouseLeave:Connect(function()
+		tween(sidebarBtn, { BackgroundColor3 = Theme.SurfaceAlt }, Theme.TweenFast)
+	end))
 
 	local openBtn = new("TextButton", {
 		Name = "NoirOpenButton",
@@ -940,6 +1075,7 @@ function NoirUI:CreateTab(opts)
 		ScrollBarThickness = 3,
 		ScrollBarImageColor3 = Theme.Stroke,
 		Visible = false,
+		ZIndex = 2,
 		Parent = self.Body,
 	})
 	new("UIPadding", {
