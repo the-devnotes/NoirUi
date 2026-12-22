@@ -37,6 +37,17 @@ Section:AddButton({
 
 Lihat [template_NoirUI.luau](template_NoirUI.luau) untuk contoh lengkap (termasuk Splash screen, Toggle, Slider, Dropdown, Label, dan Activity Monitor).
 
+## Cara Pakai Template
+
+1. Buka atau salin isi [template_NoirUI.luau](template_NoirUI.luau) ke script Roblox kamu.
+2. Pastikan URL `loadstring` mengarah ke `NoirUI.luau`:
+   ```lua
+   local NoirUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/the-devnotes/NoirUi/master/NoirUI.luau"))()
+   ```
+3. Ubah judul/subjudul pada `NoirUI:Splash(...)` dan `NoirUI:CreateWindow(...)` sesuai kebutuhan.
+4. Tambahkan atau ubah komponen (`AddButton`, `AddToggle`, `AddSlider`, `AddDropdown`, `AddLabel`) di antara komentar `ISI SCRIPT KAMU DI SINI` dan `AKHIR BAGIAN SCRIPT KAMU`.
+5. Untuk `Icon`, gunakan hanya key yang ada di daftar Icon & Glyph di bawah agar ikon tampil dengan benar.
+
 ## API Reference (`NoirUI.luau`)
 
 ### `NoirUI:Splash(opts)`
