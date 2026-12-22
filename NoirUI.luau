@@ -704,77 +704,227 @@ function NoirUI:CreateWindow(config)
 
 	function self:CreateStatsHUD(opts)
 		opts = opts or {}
+		local style = opts.Style or self._statsHUDStyle or "island"
+		self._statsHUDStyle = style
+
+		local savedPos = opts.Position or UDim2.new(0.5, 0, 0, 60)
 		if self._statsHUD then
-			self._statsHUD.SetVisible(true)
-			return self._statsHUD
+			if self._statsHUD.Frame and self._statsHUD.Frame.Parent then
+				savedPos = self._statsHUD.Frame.Position
+			end
+			self._statsHUD.Destroy()
 		end
 
-		local Pill = create("Frame", {
-			Name = "NoirStatsHUD",
-			AnchorPoint = Vector2.new(0.5, 0),
-			Position = opts.Position or UDim2.new(0.5, 0, 0, 60),
-			Size = UDim2.fromOffset(186, 36),
-			BackgroundColor3 = Theme.Surface,
-			BorderSizePixel = 0,
-			Active = true,
-			ZIndex = 25,
-			Parent = ScreenGui,
-		})
-		corner(10, Pill)
-		stroke(Pill, Theme.BorderStrong, 1)
+		local WarnCol = Color3.fromRGB(251, 191, 36)
+		local function fpsColor(fps)
+			if fps >= 50 then return Theme.Success
+			elseif fps >= 30 then return WarnCol
+			else return Theme.Danger end
+		end
+		local function pingColor(ms)
+			if ms <= 80 then return Theme.Success
+			elseif ms <= 150 then return WarnCol
+			else return Theme.Danger end
+		end
 
-		local FpsBox = create("Frame", {
-			BackgroundTransparency = 1,
-			Position = UDim2.new(0, 0, 0, 0),
-			Size = UDim2.new(0.5, -1, 1, 0),
-			ZIndex = 20,
-			Parent = Pill,
-		})
-		makeIcon(FpsBox, "gauge", 13, Theme.TextSecondary, UDim2.new(0, 12, 0.5, 0), Vector2.new(0, 0.5), 21)
-		local FpsLbl = create("TextLabel", {
-			Text = "— FPS",
-			Font = Theme.FontSemibold,
-			TextSize = 11,
-			TextColor3 = Theme.TextPrimary,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			BackgroundTransparency = 1,
-			Position = UDim2.new(0, 30, 0, 0),
-			Size = UDim2.new(1, -34, 1, 0),
-			ZIndex = 21,
-			Parent = FpsBox,
-		})
+		local Root
+		local updateFn
 
-		create("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromOffset(1, 16),
-			BackgroundColor3 = Theme.Border,
-			BackgroundTransparency = Theme.BorderSoft,
-			BorderSizePixel = 0,
-			ZIndex = 20,
-			Parent = Pill,
-		})
+		if style == "watermark" then
+			Root = create("Frame", {
+				Name = "NoirStatsHUD",
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = savedPos,
+				Size = UDim2.fromOffset(0, 26),
+				AutomaticSize = Enum.AutomaticSize.X,
+				BackgroundColor3 = Color3.fromRGB(8, 8, 9),
+				BorderSizePixel = 0,
+				Active = true,
+				ZIndex = 25,
+				Parent = ScreenGui,
+			})
+			corner(6, Root)
+			stroke(Root, 0.88, 1)
+			padding(Root, 0, 10, 10, 0, 0)
+			create("Frame", {
+				AnchorPoint = Vector2.new(0, 0),
+				Position = UDim2.new(0, -10, 0, 0),
+				Size = UDim2.new(1, 20, 0, 1),
+				BackgroundColor3 = Theme.Accent,
+				BackgroundTransparency = 0.25,
+				BorderSizePixel = 0,
+				ZIndex = 26,
+				Parent = Root,
+			})
+			local WmLbl = create("TextLabel", {
+				Text = WindowTitle .. "  |  — fps  |  — ms",
+				Font = Theme.FontMedium,
+				TextSize = 11,
+				TextColor3 = Theme.TextPrimary,
+				AutomaticSize = Enum.AutomaticSize.X,
+				Size = UDim2.new(0, 0, 1, 0),
+				BackgroundTransparency = 1,
+				ZIndex = 26,
+				Parent = Root,
+			})
+			updateFn = function(fps, ms)
+				local msStr = ms and (tostring(ms) .. " ms") or "— ms"
+				WmLbl.Text = WindowTitle .. "  |  " .. tostring(fps) .. " fps  |  " .. msStr
+			end
+		elseif style == "chips" then
+			Root = create("Frame", {
+				Name = "NoirStatsHUD",
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = savedPos,
+				Size = UDim2.fromOffset(0, 26),
+				AutomaticSize = Enum.AutomaticSize.X,
+				BackgroundTransparency = 1,
+				Active = true,
+				ZIndex = 25,
+				Parent = ScreenGui,
+			})
+			create("UIListLayout", {
+				FillDirection = Enum.FillDirection.Horizontal,
+				Padding = UDim.new(0, 6),
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Parent = Root,
+			})
+			local function makeChip(order, initialText)
+				local Chip = create("Frame", {
+					Size = UDim2.fromOffset(0, 26),
+					AutomaticSize = Enum.AutomaticSize.X,
+					BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+					BackgroundTransparency = 0.12,
+					LayoutOrder = order,
+					ZIndex = 25,
+					Parent = Root,
+				})
+				corner(13, Chip)
+				stroke(Chip, 0.88, 1)
+				padding(Chip, 0, 10, 10, 0, 0)
+				create("UIListLayout", {
+					FillDirection = Enum.FillDirection.Horizontal,
+					VerticalAlignment = Enum.VerticalAlignment.Center,
+					Padding = UDim.new(0, 6),
+					Parent = Chip,
+				})
+				local Dot = create("Frame", {
+					Size = UDim2.fromOffset(6, 6),
+					BackgroundColor3 = Theme.Success,
+					ZIndex = 26,
+					Parent = Chip,
+				})
+				corner(3, Dot)
+				local Lbl = create("TextLabel", {
+					Text = initialText,
+					Font = Theme.FontSemibold,
+					TextSize = 11,
+					TextColor3 = Theme.TextPrimary,
+					AutomaticSize = Enum.AutomaticSize.X,
+					Size = UDim2.new(0, 0, 1, 0),
+					BackgroundTransparency = 1,
+					ZIndex = 26,
+					Parent = Chip,
+				})
+				return Dot, Lbl
+			end
+			local FDot, FLbl = makeChip(1, "—")
+			local PDot, PLbl = makeChip(2, "—ms")
+			updateFn = function(fps, ms)
+				FDot.BackgroundColor3 = fpsColor(fps)
+				FLbl.Text = tostring(fps)
+				if ms then
+					PDot.BackgroundColor3 = pingColor(ms)
+					PLbl.Text = tostring(ms) .. "ms"
+				else
+					PLbl.Text = "—ms"
+				end
+			end
+		else
+			Root = create("Frame", {
+				Name = "NoirStatsHUD",
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = savedPos,
+				Size = UDim2.fromOffset(164, 34),
+				BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+				BorderSizePixel = 0,
+				Active = true,
+				ZIndex = 25,
+				Parent = ScreenGui,
+			})
+			corner(17, Root)
+			stroke(Root, 0.90, 1)
 
-		local PingBox = create("Frame", {
-			BackgroundTransparency = 1,
-			Position = UDim2.new(0.5, 1, 0, 0),
-			Size = UDim2.new(0.5, -1, 1, 0),
-			ZIndex = 20,
-			Parent = Pill,
-		})
-		makeIcon(PingBox, "wifi", 13, Theme.TextSecondary, UDim2.new(0, 12, 0.5, 0), Vector2.new(0, 0.5), 21)
-		local PingLbl = create("TextLabel", {
-			Text = "— ms",
-			Font = Theme.FontSemibold,
-			TextSize = 11,
-			TextColor3 = Theme.TextPrimary,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			BackgroundTransparency = 1,
-			Position = UDim2.new(0, 30, 0, 0),
-			Size = UDim2.new(1, -34, 1, 0),
-			ZIndex = 21,
-			Parent = PingBox,
-		})
+			local Left = create("Frame", {
+				BackgroundTransparency = 1,
+				Position = UDim2.new(0, 12, 0, 0),
+				Size = UDim2.new(0.5, -12, 1, 0),
+				ZIndex = 26,
+				Parent = Root,
+			})
+			local FDot = create("Frame", {
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.new(0, 0, 0.5, 0),
+				Size = UDim2.fromOffset(6, 6),
+				BackgroundColor3 = Theme.Success,
+				ZIndex = 27,
+				Parent = Left,
+			})
+			corner(3, FDot)
+			local FLbl = create("TextLabel", {
+				Text = "— FPS",
+				Font = Theme.FontBold,
+				TextSize = 11,
+				TextColor3 = Theme.TextPrimary,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				BackgroundTransparency = 1,
+				Position = UDim2.new(0, 12, 0, 0),
+				Size = UDim2.new(1, -12, 1, 0),
+				ZIndex = 27,
+				Parent = Left,
+			})
+
+			local Right = create("Frame", {
+				BackgroundTransparency = 1,
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.new(1, -12, 0, 0),
+				Size = UDim2.new(0.5, -12, 1, 0),
+				ZIndex = 26,
+				Parent = Root,
+			})
+			local PDot = create("Frame", {
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, 0, 0.5, 0),
+				Size = UDim2.fromOffset(6, 6),
+				BackgroundColor3 = Theme.Success,
+				ZIndex = 27,
+				Parent = Right,
+			})
+			corner(3, PDot)
+			local PLbl = create("TextLabel", {
+				Text = "— ms",
+				Font = Theme.FontBold,
+				TextSize = 11,
+				TextColor3 = Theme.TextPrimary,
+				TextXAlignment = Enum.TextXAlignment.Right,
+				BackgroundTransparency = 1,
+				Position = UDim2.new(0, 0, 0, 0),
+				Size = UDim2.new(1, -12, 1, 0),
+				ZIndex = 27,
+				Parent = Right,
+			})
+
+			updateFn = function(fps, ms)
+				FDot.BackgroundColor3 = fpsColor(fps)
+				FLbl.Text = tostring(fps) .. " FPS"
+				if ms then
+					PDot.BackgroundColor3 = pingColor(ms)
+					PLbl.Text = tostring(ms) .. " ms"
+				else
+					PLbl.Text = "— ms"
+				end
+			end
+		end
 
 		local hudConns = {}
 		local function regHud(c)
@@ -785,12 +935,12 @@ function NoirUI:CreateWindow(config)
 
 		do
 			local dragging, dragInput, dragStart, startPos = false, nil, nil, nil
-			regHud(Pill.InputBegan:Connect(function(input)
+			regHud(Root.InputBegan:Connect(function(input)
 				if input.UserInputType == Enum.UserInputType.MouseButton1
 					or input.UserInputType == Enum.UserInputType.Touch then
 					dragging = true
 					dragStart = input.Position
-					startPos = Pill.Position
+					startPos = Root.Position
 					local changedConn
 					changedConn = input.Changed:Connect(function()
 						if input.UserInputState == Enum.UserInputState.End then
@@ -800,7 +950,7 @@ function NoirUI:CreateWindow(config)
 					end)
 				end
 			end))
-			regHud(Pill.InputChanged:Connect(function(input)
+			regHud(Root.InputChanged:Connect(function(input)
 				if input.UserInputType == Enum.UserInputType.MouseMovement
 					or input.UserInputType == Enum.UserInputType.Touch then
 					dragInput = input
@@ -809,7 +959,7 @@ function NoirUI:CreateWindow(config)
 			regHud(UserInputService.InputChanged:Connect(function(input)
 				if dragging and input == dragInput then
 					local delta = input.Position - dragStart
-					Pill.Position = UDim2.new(
+					Root.Position = UDim2.new(
 						startPos.X.Scale, startPos.X.Offset + delta.X,
 						startPos.Y.Scale, startPos.Y.Offset + delta.Y
 					)
@@ -820,7 +970,7 @@ function NoirUI:CreateWindow(config)
 		local frames = 0
 		local lastTick = os.clock()
 		regHud(RunService.RenderStepped:Connect(function()
-			if not Pill.Visible then return end
+			if not Root.Visible then return end
 			frames = frames + 1
 			local now = os.clock()
 			local dt = now - lastTick
@@ -828,36 +978,40 @@ function NoirUI:CreateWindow(config)
 				local fps = math.floor(frames / dt + 0.5)
 				frames = 0
 				lastTick = now
-				local pingText = "— ms"
+				local ms = nil
 				local ok, pingVal = pcall(function()
 					return Stats.Network.ServerStatsItem["Data Ping"]:GetValue()
 				end)
 				if ok and type(pingVal) == "number" then
-					pingText = math.floor(pingVal + 0.5) .. " ms"
+					ms = math.floor(pingVal + 0.5)
 				end
-				FpsLbl.Text = tostring(fps) .. " FPS"
-				PingLbl.Text = pingText
+				updateFn(fps, ms)
 			end
 		end))
 
 		local handle = {
-			Frame = Pill,
+			Frame = Root,
+			Style = style,
 			SetVisible = function(v)
-				Pill.Visible = v and true or false
+				Root.Visible = v and true or false
 			end,
 			Destroy = function()
 				for _, c in ipairs(hudConns) do
 					pcall(function() c:Disconnect() end)
 				end
 				hudConns = {}
-				if Pill and Pill.Parent then
-					Pill:Destroy()
+				if Root and Root.Parent then
+					Root:Destroy()
 				end
 				self._statsHUD = nil
 			end,
 		}
 		self._statsHUD = handle
 		return handle
+	end
+
+	function self:SetStatsHUDStyle(style)
+		self:CreateStatsHUD({ Style = style })
 	end
 
 	function self:SetStatsHUDVisible(state)
@@ -875,13 +1029,13 @@ function NoirUI:CreateWindow(config)
 	tween(Main, { BackgroundTransparency = 0 }, 0.25):Play()
 
 	if config.StatsHUD ~= false then
-		self:CreateStatsHUD()
+		self:CreateStatsHUD({ Style = config.StatsHUDStyle or "island" })
 	end
 
 	if config.DefaultTabs ~= false then
 		local Community = self:CreateTab("Community", "community")
 		local Home = self:CreateTab("Home", "home")
-		self:CreateTab("Settings", "settings")
+		local Settings = self:CreateTab("Settings", "settings")
 
 		Community:AddHeaderCard({
 			Title = WindowTitle,
@@ -988,6 +1142,14 @@ function NoirUI:CreateWindow(config)
 				end,
 			},
 		})
+
+		Settings:AddLabel("Stats HUD")
+		Settings:AddToggle("Show Stats HUD", config.StatsHUD ~= false, function(state)
+			self:SetStatsHUDVisible(state)
+		end, "ShowStatsHUD")
+		Settings:AddDropdown("HUD Style", { "island", "watermark", "chips" }, config.StatsHUDStyle or "island", function(style)
+			self:SetStatsHUDStyle(style)
+		end, "StatsHUDStyle")
 	end
 
 	return self
