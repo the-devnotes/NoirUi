@@ -2203,69 +2203,223 @@ function NoirUI:CreateTab(name, iconKey)
 		}
 	end
 
+	local function renderCardHeader(parent, title, desc, iconKey, rightReserve, topHeight)
+		topHeight = topHeight or 56
+		rightReserve = rightReserve or 114
+		local hasDesc = desc and desc ~= ""
+		local textX = 14
+		if iconKey then
+			local IconBox = create("Frame", {
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.new(0, 12, 0, topHeight / 2),
+				Size = UDim2.fromOffset(32, 32),
+				BackgroundColor3 = Theme.SurfaceHover,
+				Parent = parent,
+			})
+			corner(8, IconBox)
+			stroke(IconBox, Theme.BorderSoft)
+			makeIcon(IconBox, iconKey, 16, Theme.TextPrimary, UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5), 3)
+			textX = 54
+		end
+		if hasDesc then
+			create("TextLabel", {
+				Text = title or "",
+				Font = Theme.FontSemibold,
+				TextSize = 13,
+				TextColor3 = Theme.TextPrimary,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				BackgroundTransparency = 1,
+				Position = UDim2.new(0, textX, 0, 11),
+				Size = UDim2.new(1, -(textX + rightReserve), 0, 17),
+				Parent = parent,
+			})
+			create("TextLabel", {
+				Text = desc,
+				Font = Theme.Font,
+				TextSize = 11,
+				TextColor3 = Theme.TextSecondary,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				BackgroundTransparency = 1,
+				Position = UDim2.new(0, textX, 0, 29),
+				Size = UDim2.new(1, -(textX + rightReserve), 0, 15),
+				Parent = parent,
+			})
+		else
+			create("TextLabel", {
+				Text = title or "",
+				Font = Theme.FontSemibold,
+				TextSize = 13,
+				TextColor3 = Theme.TextPrimary,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				BackgroundTransparency = 1,
+				Position = UDim2.new(0, textX, 0, 0),
+				Size = UDim2.new(1, -(textX + rightReserve), 0, topHeight),
+				Parent = parent,
+			})
+		end
+	end
+
 	function Elements:AddDropdown(text, options, default, callback, flag)
-		options = options or {}
-		default = default or options[1] or "None"
-		callback = callback or function() end
+		local opts = type(text) == "table" and text or {
+			Title = text, Options = options, Default = default, Callback = callback, Flag = flag,
+		}
+		local title = opts.Title or "Dropdown"
+		local list = opts.Options or {}
+		local selected = opts.Default or list[1] or "None"
+		local cb = opts.Callback or function() end
+		local fl = opts.Flag
+
+		local optH = 32
+		local gap = 4
+		local expandedH = 56 + 1 + 8 + (#list * optH) + (math.max(#list - 1, 0) * gap) + 10
 
 		local Holder = create("Frame", {
-			Size = UDim2.new(1, 0, 0, 56), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY,
-			ClipsDescendants = false, ZIndex = 5, Parent = Page,
+			Size = UDim2.new(1, 0, 0, 56),
+			BackgroundColor3 = Theme.SurfaceLight,
+			BackgroundTransparency = CARD_TRANSPARENCY,
+			ClipsDescendants = true,
+			Parent = Page,
 		})
 		corner(10, Holder)
 		stroke(Holder, Theme.BorderSoft)
 
-		create("TextLabel", {
-			Text = text, Font = Theme.FontSemibold, TextSize = 13, TextColor3 = Theme.TextPrimary,
-			TextXAlignment = Enum.TextXAlignment.Left, BackgroundTransparency = 1,
-			Position = UDim2.new(0, 14, 0, 0), Size = UDim2.new(0.5, 0, 1, 0), Parent = Holder,
+		renderCardHeader(Holder, title, opts.Desc, opts.Icon, 138, 56)
+
+		local SelectBox = create("Frame", {
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -14, 0, 28),
+			Size = UDim2.fromOffset(118, 30),
+			BackgroundColor3 = Theme.SurfaceHover,
+			Parent = Holder,
 		})
+		corner(7, SelectBox)
+		stroke(SelectBox, Theme.BorderSoft)
 
 		local SelectedLabel = create("TextLabel", {
-			Text = default, Font = Theme.FontMedium, TextSize = 12, TextColor3 = Theme.TextSecondary,
-			TextXAlignment = Enum.TextXAlignment.Right, BackgroundTransparency = 1,
-			Position = UDim2.new(0, 0, 0, 0), Size = UDim2.new(1, -30, 1, 0), Parent = Holder,
+			Text = tostring(selected),
+			Font = Theme.FontMedium,
+			TextSize = 11,
+			TextColor3 = Theme.TextPrimary,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0, 10, 0, 0),
+			Size = UDim2.new(1, -30, 1, 0),
+			Parent = SelectBox,
 		})
-		makeIcon(Holder, "down", 13, Theme.TextSecondary, UDim2.new(1, -12, 0.5, 0), Vector2.new(1, 0.5), 6)
+		local Chevron = makeIcon(SelectBox, "down", 13, Theme.TextSecondary, UDim2.new(1, -8, 0.5, 0), Vector2.new(1, 0.5), 4)
 
 		local OpenBtn = create("TextButton", {
-			Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0), ZIndex = 5, Parent = Holder,
+			Text = "",
+			BackgroundTransparency = 1,
+			Size = UDim2.new(1, 0, 0, 56),
+			Parent = Holder,
+		})
+
+		create("Frame", {
+			Position = UDim2.new(0, 12, 0, 56),
+			Size = UDim2.new(1, -24, 0, 1),
+			BackgroundColor3 = Theme.Border,
+			BackgroundTransparency = Theme.BorderSoft,
+			BorderSizePixel = 0,
+			Parent = Holder,
 		})
 
 		local ListHolder = create("Frame", {
-			Position = UDim2.new(0, 0, 1, 4), Size = UDim2.new(1, 0, 0, #options * 30),
-			BackgroundColor3 = Theme.SurfaceHover, Visible = false, ZIndex = 10, Parent = Holder,
+			Position = UDim2.new(0, 12, 0, 65),
+			Size = UDim2.new(1, -24, 0, math.max(expandedH - 75, 0)),
+			BackgroundTransparency = 1,
+			Parent = Holder,
 		})
-		corner(8, ListHolder)
-		stroke(ListHolder, Theme.BorderStrong)
-		create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Parent = ListHolder })
+		create("UIListLayout", {
+			Padding = UDim.new(0, gap),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Parent = ListHolder,
+		})
 
 		local open = false
-		OpenBtn.Activated:Connect(function() open = not open; ListHolder.Visible = open end)
+		local function setOpen(state)
+			open = state and true or false
+			tween(Holder, { Size = UDim2.new(1, 0, 0, open and expandedH or 56) }, 0.2):Play()
+			tween(Chevron, { Rotation = open and 180 or 0 }, 0.2):Play()
+		end
+		OpenBtn.Activated:Connect(function() setOpen(not open) end)
 
-		for _, opt in ipairs(options) do
+		local optItems = {}
+		local function refreshChecks()
+			for val, pair in pairs(optItems) do
+				local isSel = (val == selected)
+				pair.Bg.BackgroundTransparency = isSel and 0 or 1
+				pair.Lbl.TextColor3 = isSel and Theme.TextPrimary or Theme.TextSecondary
+				pair.Check.Visible = isSel
+			end
+		end
+
+		for i, opt in ipairs(list) do
 			local OptBtn = create("TextButton", {
-				Text = opt, Font = Theme.Font, TextSize = 12, TextColor3 = Theme.TextPrimary,
-				BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 30), ZIndex = 11, Parent = ListHolder,
+				Text = "",
+				BackgroundColor3 = Theme.SurfaceHover,
+				BackgroundTransparency = 1,
+				Size = UDim2.new(1, 0, 0, optH),
+				AutoButtonColor = false,
+				LayoutOrder = i,
+				Parent = ListHolder,
 			})
-			OptBtn.MouseEnter:Connect(function() tween(OptBtn, { BackgroundTransparency = 0.85 }, 0.1):Play() end)
-			OptBtn.MouseLeave:Connect(function() tween(OptBtn, { BackgroundTransparency = 1 }, 0.1):Play() end)
+			corner(7, OptBtn)
+			local OptLbl = create("TextLabel", {
+				Text = tostring(opt),
+				Font = Theme.FontMedium,
+				TextSize = 12,
+				TextColor3 = Theme.TextSecondary,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				BackgroundTransparency = 1,
+				Position = UDim2.new(0, 10, 0, 0),
+				Size = UDim2.new(1, -34, 1, 0),
+				Parent = OptBtn,
+			})
+			local OptCheck = makeIcon(OptBtn, "check", 13, Theme.TextPrimary, UDim2.new(1, -10, 0.5, 0), Vector2.new(1, 0.5), 4)
+			OptCheck.Visible = false
+			optItems[opt] = { Bg = OptBtn, Lbl = OptLbl, Check = OptCheck }
+
+			OptBtn.MouseEnter:Connect(function()
+				if opt ~= selected then tween(OptBtn, { BackgroundTransparency = 0.5 }, 0.1):Play() end
+			end)
+			OptBtn.MouseLeave:Connect(function()
+				if opt ~= selected then tween(OptBtn, { BackgroundTransparency = 1 }, 0.1):Play() end
+			end)
 			OptBtn.Activated:Connect(function()
-				SelectedLabel.Text = opt
-				open = false
-				ListHolder.Visible = false
-				if flag then NoirUI.Flags[flag] = opt end
-				callback(opt)
+				selected = opt
+				SelectedLabel.Text = tostring(opt)
+				refreshChecks()
+				setOpen(false)
+				if fl then NoirUI.Flags[fl] = opt end
+				cb(opt)
 			end)
 		end
 
-		if flag then NoirUI.Flags[flag] = default end
-		return { Set = function(v) SelectedLabel.Text = v end }
+		refreshChecks()
+		if fl then NoirUI.Flags[fl] = selected end
+		return {
+			Set = function(v)
+				selected = v
+				SelectedLabel.Text = tostring(v)
+				refreshChecks()
+			end,
+			Get = function() return selected end,
+		}
 	end
 
 	function Elements:AddInput(text, placeholder, callback, flag)
-		callback = callback or function() end
-		placeholder = placeholder or "..."
+		local opts = type(text) == "table" and text or {
+			Title = text, Placeholder = placeholder, Callback = callback, Flag = flag,
+		}
+		local cb = opts.Callback or function() end
+		local ph = opts.Placeholder or "..."
+		local fl = opts.Flag
 
 		local Holder = create("Frame", {
 			Size = UDim2.new(1, 0, 0, 56), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY, Parent = Page,
@@ -2273,35 +2427,34 @@ function NoirUI:CreateTab(name, iconKey)
 		corner(10, Holder)
 		stroke(Holder, Theme.BorderSoft)
 
-		create("TextLabel", {
-			Text = text, Font = Theme.FontMedium, TextSize = 13, TextColor3 = Theme.TextPrimary,
-			TextXAlignment = Enum.TextXAlignment.Left, BackgroundTransparency = 1,
-			Position = UDim2.new(0, 12, 0, 0), Size = UDim2.new(0.4, 0, 1, 0), Parent = Holder,
-		})
+		renderCardHeader(Holder, opts.Title or "Input", opts.Desc, opts.Icon, 170, 56)
 
 		local Box = create("TextBox", {
-			PlaceholderText = placeholder, Text = "", Font = Theme.Font, TextSize = 12,
+			PlaceholderText = ph, Text = "", Font = Theme.Font, TextSize = 12,
 			TextColor3 = Theme.TextPrimary, PlaceholderColor3 = Theme.TextTertiary,
 			BackgroundColor3 = Theme.Track, AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, -14, 0.5, 0),
-			Size = UDim2.new(0.48, 0, 0, 30), ClearTextOnFocus = false, Parent = Holder,
+			Size = UDim2.fromOffset(146, 30), ClearTextOnFocus = false, Parent = Holder,
 		})
 		corner(7, Box)
 		stroke(Box, Theme.BorderSoft)
 		padding(Box, 0, 10, 10, 0, 0)
 
 		Box.FocusLost:Connect(function(enterPressed)
-			if flag then NoirUI.Flags[flag] = Box.Text end
-			callback(Box.Text, enterPressed)
+			if fl then NoirUI.Flags[fl] = Box.Text end
+			cb(Box.Text, enterPressed)
 		end)
 
 		return { Set = function(v) Box.Text = v end, Get = function() return Box.Text end }
 	end
 
 	function Elements:AddKeybind(text, default, callback, flag)
-		default = default or Enum.KeyCode.Unknown
-		callback = callback or function() end
-		local currentKey = default
+		local opts = type(text) == "table" and text or {
+			Title = text, Default = default, Callback = callback, Flag = flag,
+		}
+		local currentKey = opts.Default or Enum.KeyCode.Unknown
+		local cb = opts.Callback or function() end
+		local fl = opts.Flag
 
 		local Holder = create("Frame", {
 			Size = UDim2.new(1, 0, 0, 56), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY, Parent = Page,
@@ -2309,11 +2462,7 @@ function NoirUI:CreateTab(name, iconKey)
 		corner(10, Holder)
 		stroke(Holder, Theme.BorderSoft)
 
-		create("TextLabel", {
-			Text = text, Font = Theme.FontMedium, TextSize = 13, TextColor3 = Theme.TextPrimary,
-			TextXAlignment = Enum.TextXAlignment.Left, BackgroundTransparency = 1,
-			Position = UDim2.new(0, 12, 0, 0), Size = UDim2.new(0.5, 0, 1, 0), Parent = Holder,
-		})
+		renderCardHeader(Holder, opts.Title or "Keybind", opts.Desc, opts.Icon, 114, 56)
 
 		local KeyBtn = create("TextButton", {
 			Text = currentKey.Name, Font = Theme.FontSemibold, TextSize = 12, TextColor3 = Theme.TextPrimary,
@@ -2331,19 +2480,23 @@ function NoirUI:CreateTab(name, iconKey)
 				currentKey = input.KeyCode
 				KeyBtn.Text = currentKey.Name
 				listening = false
-				if flag then NoirUI.Flags[flag] = currentKey end
+				if fl then NoirUI.Flags[fl] = currentKey end
 			elseif not gameProcessed and input.KeyCode == currentKey then
-				callback()
+				cb()
 			end
 		end))
 
-		if flag then NoirUI.Flags[flag] = currentKey end
+		if fl then NoirUI.Flags[fl] = currentKey end
 		return { Set = function(k) currentKey = k; KeyBtn.Text = k.Name end }
 	end
 
 	function Elements:AddColorPicker(text, default, callback, flag)
-		default = default or Color3.fromRGB(255, 255, 255)
-		callback = callback or function() end
+		local opts = type(text) == "table" and text or {
+			Title = text, Default = default, Callback = callback, Flag = flag,
+		}
+		local def = opts.Default or Color3.fromRGB(255, 255, 255)
+		local cb = opts.Callback or function() end
+		local fl = opts.Flag
 
 		local Holder = create("Frame", {
 			Size = UDim2.new(1, 0, 0, 56), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY, Parent = Page,
@@ -2351,14 +2504,10 @@ function NoirUI:CreateTab(name, iconKey)
 		corner(10, Holder)
 		stroke(Holder, Theme.BorderSoft)
 
-		create("TextLabel", {
-			Text = text, Font = Theme.FontMedium, TextSize = 13, TextColor3 = Theme.TextPrimary,
-			TextXAlignment = Enum.TextXAlignment.Left, BackgroundTransparency = 1,
-			Position = UDim2.new(0, 12, 0, 0), Size = UDim2.new(0.6, 0, 1, 0), Parent = Holder,
-		})
+		renderCardHeader(Holder, opts.Title or "Color", opts.Desc, opts.Icon, 66, 56)
 
 		local Preview = create("TextButton", {
-			Text = "", BackgroundColor3 = default, AnchorPoint = Vector2.new(1, 0.5),
+			Text = "", BackgroundColor3 = def, AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, -14, 0.5, 0), Size = UDim2.fromOffset(38, 24), Parent = Holder,
 		})
 		corner(7, Preview)
@@ -2403,12 +2552,12 @@ function NoirUI:CreateTab(name, iconKey)
 			end)
 		end
 
-		local r, g, b = default.R * 255, default.G * 255, default.B * 255
+		local r, g, b = def.R * 255, def.G * 255, def.B * 255
 		local function applyColor()
 			local col = Color3.fromRGB(r, g, b)
 			Preview.BackgroundColor3 = col
-			if flag then NoirUI.Flags[flag] = col end
-			callback(col)
+			if fl then NoirUI.Flags[fl] = col end
+			cb(col)
 		end
 		makeChannel("R", 1, function() return r end, function(v) r = v; applyColor() end)
 		makeChannel("G", 2, function() return g end, function(v) g = v; applyColor() end)
@@ -2417,7 +2566,7 @@ function NoirUI:CreateTab(name, iconKey)
 		local open = false
 		Preview.Activated:Connect(function() open = not open; Popup.Visible = open end)
 
-		if flag then NoirUI.Flags[flag] = default end
+		if fl then NoirUI.Flags[fl] = def end
 		return { Set = function(c) Preview.BackgroundColor3 = c end }
 	end
 
