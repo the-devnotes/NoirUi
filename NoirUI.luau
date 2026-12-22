@@ -1359,30 +1359,22 @@ function NoirUI:CreateWindow(config)
 				Callback = function()
 					self:Notify("Server Hop", "Searching for an open server...", 2.5)
 					task.spawn(function()
-						local hopped = false
 						local ok, err = pcall(function()
 							local url = "https://games.roblox.com/v1/games/"
 								.. tostring(game.PlaceId)
-								.. "/servers/Public?sortOrder=Desc&excludeFullGames=true&limit=100"
+								.. "/servers/Public?sortOrder=Asc&limit=50"
 							local raw = game:HttpGet(url)
 							local decoded = HttpService:JSONDecode(raw)
-							local list = {}
 							for _, srv in ipairs(decoded.data or {}) do
 								if srv.id ~= game.JobId and srv.playing < srv.maxPlayers then
-									table.insert(list, srv.id)
+									TeleportService:TeleportToPlaceInstance(game.PlaceId, srv.id, LocalPlayer)
+									return
 								end
 							end
-							if #list > 0 then
-								local pick = list[math.random(1, #list)]
-								hopped = true
-								TeleportService:TeleportToPlaceInstance(game.PlaceId, pick, LocalPlayer)
-							end
+							error("no server found")
 						end)
-						if not hopped then
-							local fbOk = pcall(TeleportService.Teleport, TeleportService, game.PlaceId, LocalPlayer)
-							if not fbOk and not ok then
-								self:Notify("Server Hop", "Error: " .. tostring(err), 3)
-							end
+						if not ok then
+							self:Notify("Server Hop", "Error: " .. tostring(err), 3)
 						end
 					end)
 				end,
