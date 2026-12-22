@@ -52,6 +52,25 @@ local DEFAULT_YOUTUBE = "https://youtube.com/@lang-clipper"
 local DEFAULT_BG_URL = "https://raw.githubusercontent.com/the-devnotes/NoirUi/master/bg_v1.jpg"
 local DEFAULT_PRESENCE_URL = "https://clipperhub-loader.vercel.app/api/presence"
 local CARD_TRANSPARENCY = 0.28
+local CARD_HEIGHT = 56
+local CARD_RADIUS = 10
+
+local function createCard(parent, isButton, height)
+	local props = {
+		Size = UDim2.new(1, 0, 0, height or CARD_HEIGHT),
+		BackgroundColor3 = Theme.SurfaceLight,
+		BackgroundTransparency = CARD_TRANSPARENCY,
+		Parent = parent,
+	}
+	if isButton then
+		props.Text = ""
+		props.AutoButtonColor = false
+	end
+	local card = create(isButton and "TextButton" or "Frame", props)
+	corner(CARD_RADIUS, card)
+	stroke(card, Theme.BorderSoft)
+	return card
+end
 
 local function resolveImageAsset(source, imgLabel)
 	if not source or source == "" or source == false then
@@ -2781,33 +2800,8 @@ function NoirUI:CreateTab(name, iconKey)
 		local opts = type(titleOrCfg) == "table" and titleOrCfg or { Title = titleOrCfg }
 		local open = opts.DefaultOpen ~= false
 
-		local Header = create("TextButton", {
-			Size = UDim2.new(1, 0, 0, 44),
-			BackgroundColor3 = Theme.SurfaceLight,
-			BackgroundTransparency = CARD_TRANSPARENCY,
-			Text = "",
-			AutoButtonColor = false,
-			Parent = Page,
-		})
-		corner(10, Header)
-		stroke(Header, Theme.BorderSoft)
-
-		local titleX = 14
-		if opts.Icon then
-			makeIcon(Header, opts.Icon, 15, Theme.TextPrimary, UDim2.new(0, 14, 0.5, 0), Vector2.new(0, 0.5), 3)
-			titleX = 36
-		end
-		create("TextLabel", {
-			Text = opts.Title or "Section",
-			Font = Theme.FontSemibold,
-			TextSize = 13,
-			TextColor3 = Theme.TextPrimary,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			BackgroundTransparency = 1,
-			Position = UDim2.new(0, titleX, 0, 0),
-			Size = UDim2.new(1, -(titleX + 34), 1, 0),
-			Parent = Header,
-		})
+		local Header = createCard(Page, true, CARD_HEIGHT)
+		renderCardHeader(Header, opts.Title or "Section", opts.Desc, opts.Icon, 44, CARD_HEIGHT)
 		local Chevron = makeIcon(Header, "down", 13, Theme.TextSecondary, UDim2.new(1, -14, 0.5, 0), Vector2.new(1, 0.5), 3)
 		Chevron.Rotation = open and 180 or 0
 

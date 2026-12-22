@@ -59,7 +59,12 @@ Preview:AddMultiDropdown({
 		Window:Notify("MultiDropdown", tostring(#vals) .. " selected", 2)
 	end,
 })
-local AdvSec = Preview:AddSection({ Title = "Collapsible Section", Icon = "settings", DefaultOpen = false })
+local AdvSec = Preview:AddSection({
+	Title = "Collapsible Section",
+	Desc = "Standard 56px card with expand toggle",
+	Icon = "settings",
+	DefaultOpen = false,
+})
 AdvSec:Add(function(s)
 	s:AddButton({
 		Title = "Open Confirm Dialog",
