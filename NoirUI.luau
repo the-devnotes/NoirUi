@@ -55,23 +55,6 @@ local CARD_TRANSPARENCY = 0.28
 local CARD_HEIGHT = 56
 local CARD_RADIUS = 10
 
-local function createCard(parent, isButton, height)
-	local props = {
-		Size = UDim2.new(1, 0, 0, height or CARD_HEIGHT),
-		BackgroundColor3 = Theme.SurfaceLight,
-		BackgroundTransparency = CARD_TRANSPARENCY,
-		Parent = parent,
-	}
-	if isButton then
-		props.Text = ""
-		props.AutoButtonColor = false
-	end
-	local card = create(isButton and "TextButton" or "Frame", props)
-	corner(CARD_RADIUS, card)
-	stroke(card, Theme.BorderSoft)
-	return card
-end
-
 local function resolveImageAsset(source, imgLabel)
 	if not source or source == "" or source == false then
 		imgLabel.Image = ""
@@ -163,6 +146,23 @@ local function stroke(parent, transparency, thickness, color)
 	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	s.Parent = parent
 	return s
+end
+
+local function createCard(parent, isButton, height)
+	local props = {
+		Size = UDim2.new(1, 0, 0, height or CARD_HEIGHT),
+		BackgroundColor3 = Theme.SurfaceLight,
+		BackgroundTransparency = CARD_TRANSPARENCY,
+		Parent = parent,
+	}
+	if isButton then
+		props.Text = ""
+		props.AutoButtonColor = false
+	end
+	local card = create(isButton and "TextButton" or "Frame", props)
+	corner(CARD_RADIUS, card)
+	stroke(card, Theme.BorderSoft)
+	return card
 end
 
 local function padding(parent, all, left, right, top, bottom)
