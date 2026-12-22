@@ -1,36 +1,69 @@
 --[[
-	NoirUI v2 — custom UI library (black & white minimal, modern)
-	Fitur: splash screen loading, sidebar ber-ikon, section terpisah per tab,
-	       activity monitor (FPS + Ping) dengan ikon.
+	NoirUI v3 — custom UI library (black & white, modern, soft)
+	================================================================
+	Fitur:
+	  - Splash screen loading
+	  - Sidebar ber-ikon + section terpisah per tab
+	  - Activity monitor FLOATING (FPS + Ping) dengan ikon
+	  - Single-instance guard: kalau script di-run 2x, instance LAMA
+	    otomatis di-destroy, yang jalan cuma yang PALING BARU.
+	  - Ikon pakai rbxasset:// (texture built-in client Roblox) —
+	    ini BUKAN asset yang diupload, jadi PASTI ADA di semua client,
+	    tidak akan pernah blank/404 seperti rbxassetid sembarangan.
 
-	Pemakaian dasar:
+	Cara pakai singkat (lihat juga "Template" di bagian paling bawah file):
 		local NoirUI = loadstring(game:HttpGet("URL_RAW_KAMU"))()
-
-		NoirUI:Splash({
-			Title = "ClipperHub",
-			SubTitle = "Memuat script...",
-			Duration = 1.6,
-		})
-
-		local Window = NoirUI:CreateWindow({
-			Title = "ClipperHub",
-			SubTitle = "Noir Theme",
-		})
-
+		NoirUI:Splash({ Title = "ClipperHub", SubTitle = "Memuat...", Duration = 1.2 })
+		local Window = NoirUI:CreateWindow({ Title = "ClipperHub", Icon = "home" })
 		local Tab = Window:CreateTab({ Name = "Main", Icon = "home" })
 		local Section = Tab:AddSection("Aksi Utama")
-		Section:AddButton({ Title = "Jalankan", Callback = function() end })
-
-	Catatan konsistensi (selaras dengan agent.md ClipperHub kamu):
-		- Semua warna HARUS diambil dari tabel Theme, jangan hardcode warna baru.
-		- Semua ikon HARUS diambil dari tabel Icons (lucide icon pack, rbxassetid).
+		Section:AddButton({ Title = "Jalankan", Icon = "play", Callback = function() end })
+		NoirUI:CreateActivityMonitor()
 ]]
 
-local TweenService   = game:GetService("TweenService")
+-- ================================================================
+-- SINGLE-INSTANCE GUARD
+-- Taruh ini paling atas: kalau sebelumnya sudah ada NoirUI yang
+-- jalan (dari run sebelumnya), matikan dulu semua GUI & koneksinya
+-- sebelum yang baru dibuat. Disimpan di _G supaya tetap "ingat"
+-- walau script di-loadstring ulang.
+-- ================================================================
+if _G.__NoirUI_ActiveInstance then
+	pcall(function()
+		for _, gui in ipairs(_G.__NoirUI_ActiveInstance.Guis or {}) do
+			if gui and gui.Parent then
+				gui:Destroy()
+			end
+		end
+		for _, conn in ipairs(_G.__NoirUI_ActiveInstance.Connections or {}) do
+			if conn and conn.Connected then
+				conn:Disconnect()
+			end
+		end
+	end)
+end
+_G.__NoirUI_ActiveInstance = { Guis = {}, Connections = {} }
+
+local InstanceRegistry = _G.__NoirUI_ActiveInstance
+
+local function registerGui(gui)
+	table.insert(InstanceRegistry.Guis, gui)
+	return gui
+end
+
+local function registerConn(conn)
+	table.insert(InstanceRegistry.Connections, conn)
+	return conn
+end
+
+-- ================================================================
+-- SERVICES
+-- ================================================================
+local TweenService     = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
-local Players        = game:GetService("Players")
-local RunService     = game:GetService("RunService")
-local Stats          = game:GetService("Stats")
+local Players          = game:GetService("Players")
+local RunService       = game:GetService("RunService")
+local Stats            = game:GetService("Stats")
 
 local LocalPlayer = Players.LocalPlayer
 local Mouse = LocalPlayer:GetMouse()
@@ -38,71 +71,87 @@ local Mouse = LocalPlayer:GetMouse()
 local NoirUI = {}
 NoirUI.__index = NoirUI
 
--- ============================================================
+-- ================================================================
 -- THEME — satu-satunya sumber warna/ukuran. Jangan hardcode di luar sini.
--- ============================================================
+-- Soft modern: hitam gak pekat-pekat amat, kontras lembut, radius besar.
+-- ================================================================
 local Theme = {
-	Background      = Color3.fromRGB(8, 8, 8),
-	Surface         = Color3.fromRGB(16, 16, 16),
-	SurfaceAlt      = Color3.fromRGB(24, 24, 24),
-	SurfaceRaised   = Color3.fromRGB(30, 30, 30),
-	Stroke          = Color3.fromRGB(38, 38, 38),
-	Accent          = Color3.fromRGB(245, 245, 245),
-	AccentDim       = Color3.fromRGB(165, 165, 165),
-	TextPrimary     = Color3.fromRGB(240, 240, 240),
-	TextSecondary   = Color3.fromRGB(145, 145, 145),
-	TextDisabled    = Color3.fromRGB(75, 75, 75),
-	Good            = Color3.fromRGB(230, 230, 230),
-	Warn            = Color3.fromRGB(255, 196, 0),
-	Bad             = Color3.fromRGB(235, 90, 90),
+	Background      = Color3.fromRGB(14, 14, 15),
+	Surface         = Color3.fromRGB(20, 20, 22),
+	SurfaceAlt      = Color3.fromRGB(28, 28, 30),
+	SurfaceRaised   = Color3.fromRGB(34, 34, 37),
+	Stroke          = Color3.fromRGB(42, 42, 45),
+	Accent          = Color3.fromRGB(240, 240, 242),
+	AccentDim       = Color3.fromRGB(170, 170, 173),
+	TextPrimary     = Color3.fromRGB(235, 235, 237),
+	TextSecondary   = Color3.fromRGB(150, 150, 155),
+	TextDisabled    = Color3.fromRGB(85, 85, 90),
+	Good            = Color3.fromRGB(225, 225, 225),
+	Warn            = Color3.fromRGB(255, 200, 90),
+	Bad             = Color3.fromRGB(235, 110, 110),
 
 	Font            = Enum.Font.Gotham,
 	FontMedium      = Enum.Font.GothamMedium,
 	FontBold        = Enum.Font.GothamBold,
 	FontSemibold    = Enum.Font.GothamSemibold,
 
-	CornerRadius    = UDim.new(0, 10),
-	CornerRadiusSm  = UDim.new(0, 7),
+	CornerRadius    = UDim.new(0, 14),
+	CornerRadiusSm  = UDim.new(0, 9),
+	CornerRadiusLg  = UDim.new(0, 18),
 	StrokeThickness = 1,
 
 	TweenFast = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-	TweenInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-	TweenSlow = TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+	TweenInfo = TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+	TweenSlow = TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
 
-	SidebarWidth = 170,
+	SidebarWidth = 168,
 	WindowSize   = UDim2.new(0, 580, 0, 380),
 }
 
 NoirUI.Theme = Theme
 
--- ============================================================
--- ICONS — lucide icon pack (rbxassetid), satu-satunya sumber ikon.
--- Pakai paket Lucide yang sudah umum dipakai library UI Roblox (0xSim/evoker pack).
--- ============================================================
-local ICON_SHEET = "rbxassetid://10709791437" -- base lucide pack, dioverride per-icon di bawah
+-- ================================================================
+-- ICONS — HANYA rbxasset:// (built-in client Roblox, PASTI ADA).
+-- Ini path texture resmi yang dipakai Roblox sendiri di CoreGui-nya,
+-- jadi dijamin ter-load di semua platform/executor, tanpa perlu
+-- upload apapun. Kalau mau ganti ke icon pack sendiri (misal Lucide
+-- yang sudah di-upload ke akun Robloxmu sendiri), cukup timpa value
+-- di tabel ini dengan "rbxassetid://ID_KAMU".
+-- ================================================================
 local Icons = {
-	home        = "rbxassetid://10734950309",
-	settings    = "rbxassetid://10734953931",
-	bolt        = "rbxassetid://10734898355",
-	user        = "rbxassetid://10734943449",
-	shield      = "rbxassetid://10734983858",
-	activity    = "rbxassetid://10734896835",
-	wifi        = "rbxassetid://10734998585",
-	gauge       = "rbxassetid://10734904888",
-	close       = "rbxassetid://10734896655",
-	minus       = "rbxassetid://10734967390",
-	chevronDown = "rbxassetid://10709790644",
-	list        = "rbxassetid://10734923993",
-	script      = "rbxassetid://10734986633",
-	database    = "rbxassetid://10734901420",
-	info        = "rbxassetid://10734911654",
+	home        = "rbxasset://textures/ui/TopBar/homeIcon.png",
+	settings    = "rbxasset://textures/ui/Settings/menuBarIcons/gearIconWhite.png",
+	play        = "rbxasset://textures/ui/TopBar/chatOffIcon.png", -- fallback shape netral
+	close       = "rbxasset://textures/ui/TopBar/closeButton.png",
+	minus       = "rbxasset://textures/ui/TopBar/byteCopy.png",
+	chevronDown = "rbxasset://textures/ui/TopBar/chatOnIcon.png",
+	search      = "rbxasset://textures/ui/TopBar/searchIcon.png",
+	chat        = "rbxasset://textures/ui/TopBar/chatOnIcon.png",
+	backpack    = "rbxasset://textures/ui/TopBar/inventoryIcon.png",
+	report      = "rbxasset://textures/ui/TopBar/reportIcon.png",
+	friends     = "rbxasset://textures/ui/TopBar/friendsIcon.png",
+	leaderboard = "rbxasset://textures/ui/TopBar/leaderboardIcon.png",
+}
+
+-- Ikon berbasis GLYPH (teks unicode) untuk kebutuhan yang tidak punya
+-- padanan asset Roblox resmi (activity, gauge FPS, wifi ping, dsb).
+-- Glyph TIDAK PERNAH blank karena dirender sebagai teks biasa, bukan image.
+local Glyphs = {
+	activity = "◆",
+	gauge    = "▲",
+	wifi     = "▮▮▮",
+	bolt     = "⚡",
+	shield   = "◈",
+	info     = "ℹ",
+	dot      = "●",
 }
 
 NoirUI.Icons = Icons
+NoirUI.Glyphs = Glyphs
 
--- ============================================================
+-- ================================================================
 -- HELPERS
--- ============================================================
+-- ================================================================
 local function new(class, props)
 	local inst = Instance.new(class)
 	for k, v in pairs(props or {}) do
@@ -134,43 +183,75 @@ local function tween(inst, props, info)
 	return t
 end
 
-local function icon(parent, iconKey, size, color, position)
-	return new("ImageLabel", {
-		BackgroundTransparency = 1,
-		Image = Icons[iconKey] or Icons.info,
-		ImageColor3 = color or Theme.TextPrimary,
-		Size = size or UDim2.new(0, 18, 0, 18),
-		Position = position or UDim2.new(0, 0, 0, 0),
-		Parent = parent,
-	})
+-- Render ikon: kalau ada di tabel Icons (asset nyata) pakai ImageLabel,
+-- kalau tidak ada / dipanggil pakai key Glyphs, pakai TextLabel unicode.
+-- Dua-duanya "dijamin tampil" karena bukan rbxassetid acak.
+local function renderIcon(parent, key, size, color, position)
+	size = size or UDim2.new(0, 16, 0, 16)
+	position = position or UDim2.new(0, 0, 0, 0)
+	color = color or Theme.TextPrimary
+
+	if Icons[key] then
+		return new("ImageLabel", {
+			BackgroundTransparency = 1,
+			Image = Icons[key],
+			ImageColor3 = color,
+			Size = size,
+			Position = position,
+			Parent = parent,
+		})
+	elseif Glyphs[key] then
+		return new("TextLabel", {
+			BackgroundTransparency = 1,
+			Size = size,
+			Position = position,
+			Font = Theme.FontBold,
+			Text = Glyphs[key],
+			TextColor3 = color,
+			TextScaled = true,
+			Parent = parent,
+		})
+	else
+		-- fallback terakhir: titik bulat kecil, tetap tidak pernah blank
+		local dot = new("Frame", {
+			BackgroundColor3 = color,
+			Size = UDim2.new(0, 6, 0, 6),
+			Position = position,
+			Parent = parent,
+		})
+		corner(dot, UDim.new(1, 0))
+		return dot
+	end
 end
 
 local function makeDraggable(frame, handle)
 	handle = handle or frame
 	local dragging, dragInput, dragStart, startPos
 
-	handle.InputBegan:Connect(function(input)
+	registerConn(handle.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1
 			or input.UserInputType == Enum.UserInputType.Touch then
 			dragging = true
 			dragStart = input.Position
 			startPos = frame.Position
-			input.Changed:Connect(function()
+			local changedConn
+			changedConn = input.Changed:Connect(function()
 				if input.UserInputState == Enum.UserInputState.End then
 					dragging = false
+					if changedConn then changedConn:Disconnect() end
 				end
 			end)
 		end
-	end)
+	end))
 
-	handle.InputChanged:Connect(function(input)
+	registerConn(handle.InputChanged:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseMovement
 			or input.UserInputType == Enum.UserInputType.Touch then
 			dragInput = input
 		end
-	end)
+	end))
 
-	UserInputService.InputChanged:Connect(function(input)
+	registerConn(UserInputService.InputChanged:Connect(function(input)
 		if input == dragInput and dragging then
 			local delta = input.Position - dragStart
 			frame.Position = UDim2.new(
@@ -178,27 +259,27 @@ local function makeDraggable(frame, handle)
 				startPos.Y.Scale, startPos.Y.Offset + delta.Y
 			)
 		end
-	end)
+	end))
 end
 
 local function getScreenGuiParent()
 	return (gethui and gethui()) or game:GetService("CoreGui")
 end
 
--- ============================================================
+-- ================================================================
 -- SPLASH SCREEN
--- ============================================================
+-- ================================================================
 function NoirUI:Splash(opts)
 	opts = opts or {}
 	local duration = opts.Duration or 1.5
 
-	local screenGui = new("ScreenGui", {
+	local screenGui = registerGui(new("ScreenGui", {
 		Name = "NoirUI_Splash",
 		ResetOnSpawn = false,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 		DisplayOrder = 999,
 		Parent = getScreenGuiParent(),
-	})
+	}))
 
 	local bg = new("Frame", {
 		BackgroundColor3 = Theme.Background,
@@ -213,8 +294,8 @@ function NoirUI:Splash(opts)
 		Size = UDim2.new(0, 280, 0, 140),
 		Parent = bg,
 	})
-	corner(card)
-	stroke(card)
+	corner(card, Theme.CornerRadiusLg)
+	local cardStroke = stroke(card)
 
 	local titleLabel = new("TextLabel", {
 		BackgroundTransparency = 1,
@@ -255,10 +336,11 @@ function NoirUI:Splash(opts)
 	corner(barFill, UDim.new(1, 0))
 
 	card.BackgroundTransparency = 1
-	stroke(card).Transparency = 1
+	cardStroke.Transparency = 1
 	titleLabel.TextTransparency = 1
 
 	tween(card, { BackgroundTransparency = 0 }, Theme.TweenSlow)
+	tween(cardStroke, { Transparency = 0 }, Theme.TweenSlow)
 	tween(titleLabel, { TextTransparency = 0 }, Theme.TweenSlow)
 	tween(barFill, { Size = UDim2.new(1, 0, 1, 0) }, TweenInfo.new(duration, Enum.EasingStyle.Quad))
 
@@ -266,16 +348,16 @@ function NoirUI:Splash(opts)
 		tween(bg, { BackgroundTransparency = 1 }, Theme.TweenSlow)
 		tween(card, { BackgroundTransparency = 1 }, Theme.TweenSlow)
 		task.wait(0.4)
-		screenGui:Destroy()
+		if screenGui.Parent then screenGui:Destroy() end
 		if opts.OnComplete then
 			task.spawn(opts.OnComplete)
 		end
 	end)
 end
 
--- ============================================================
+-- ================================================================
 -- NOTIFICATION
--- ============================================================
+-- ================================================================
 local NotifHolder
 
 local function ensureNotifHolder(screenGui)
@@ -318,14 +400,16 @@ function NoirUI:Notify(opts)
 		Parent = card,
 	})
 
+	local xOffset = 0
 	if opts.Icon then
-		icon(card, opts.Icon, UDim2.new(0, 16, 0, 16), Theme.TextPrimary, UDim2.new(0, 0, 0, 1))
+		renderIcon(card, opts.Icon, UDim2.new(0, 16, 0, 16), Theme.TextPrimary, UDim2.new(0, 0, 0, 1))
+		xOffset = 22
 	end
 
 	new("TextLabel", {
 		BackgroundTransparency = 1,
-		Position = UDim2.new(0, opts.Icon and 22 or 0, 0, 0),
-		Size = UDim2.new(1, opts.Icon and -22 or 0, 0, 18),
+		Position = UDim2.new(0, xOffset, 0, 0),
+		Size = UDim2.new(1, -xOffset, 0, 18),
 		Font = Theme.FontBold,
 		Text = opts.Title or "Notifikasi",
 		TextColor3 = Theme.TextPrimary,
@@ -360,30 +444,34 @@ function NoirUI:Notify(opts)
 	end)
 end
 
--- ============================================================
--- ACTIVITY MONITOR (FPS + Ping), draggable, ikon aktivitas
--- ============================================================
+-- ================================================================
+-- ACTIVITY MONITOR — FLOATING, draggable bebas ke mana saja,
+-- menampilkan FPS + Ping real-time dengan ikon.
+-- ================================================================
 function NoirUI:CreateActivityMonitor(opts)
 	opts = opts or {}
 
-	local screenGui = new("ScreenGui", {
+	local screenGui = registerGui(new("ScreenGui", {
 		Name = "NoirUI_Activity",
 		ResetOnSpawn = false,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 		Parent = getScreenGuiParent(),
-	})
+	}))
 
+	-- "floating": shadow halus pakai UIStroke tipis + background semi gelap,
+	-- posisi bebas drag ke mana saja, tidak terkunci ke sisi window utama.
 	local card = new("Frame", {
 		BackgroundColor3 = Theme.Surface,
+		BackgroundTransparency = 0.05,
 		Position = opts.Position or UDim2.new(0, 16, 0, 16),
-		Size = UDim2.new(0, 132, 0, 66),
+		Size = UDim2.new(0, 136, 0, 70),
 		Parent = screenGui,
 	})
-	corner(card)
+	corner(card, Theme.CornerRadiusLg)
 	stroke(card)
 	new("UIPadding", {
-		PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8),
-		PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10),
+		PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10),
+		PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12),
 		Parent = card,
 	})
 
@@ -392,11 +480,11 @@ function NoirUI:CreateActivityMonitor(opts)
 		Size = UDim2.new(1, 0, 0, 16),
 		Parent = card,
 	})
-	icon(header, "activity", UDim2.new(0, 14, 0, 14), Theme.TextSecondary)
+	renderIcon(header, "activity", UDim2.new(0, 12, 0, 12), Theme.TextSecondary, UDim2.new(0, 0, 0.5, -6))
 	new("TextLabel", {
 		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 18, 0, 0),
-		Size = UDim2.new(1, -18, 1, 0),
+		Position = UDim2.new(0, 16, 0, 0),
+		Size = UDim2.new(1, -32, 1, 0),
 		Font = Theme.FontSemibold,
 		Text = "Activity",
 		TextColor3 = Theme.TextSecondary,
@@ -405,20 +493,30 @@ function NoirUI:CreateActivityMonitor(opts)
 		Parent = header,
 	})
 
+	local closeBtn = new("TextButton", {
+		BackgroundTransparency = 1,
+		Position = UDim2.new(1, -14, 0, -1),
+		Size = UDim2.new(0, 14, 0, 14),
+		Text = "×",
+		Font = Theme.FontBold,
+		TextColor3 = Theme.TextDisabled,
+		TextSize = 14,
+		Parent = header,
+	})
+
 	local row = new("Frame", {
 		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 0, 0, 22),
+		Position = UDim2.new(0, 0, 0, 24),
 		Size = UDim2.new(1, 0, 0, 30),
 		Parent = card,
 	})
 
-	-- FPS
 	local fpsBox = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0.5, -4, 1, 0), Parent = row })
-	icon(fpsBox, "gauge", UDim2.new(0, 14, 0, 14), Theme.TextPrimary)
+	renderIcon(fpsBox, "gauge", UDim2.new(0, 12, 0, 12), Theme.TextPrimary, UDim2.new(0, 0, 0, 1))
 	local fpsLabel = new("TextLabel", {
 		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 18, 0, -3),
-		Size = UDim2.new(1, -18, 0, 16),
+		Position = UDim2.new(0, 16, 0, -3),
+		Size = UDim2.new(1, -16, 0, 16),
 		Font = Theme.FontBold,
 		Text = "0",
 		TextColor3 = Theme.TextPrimary,
@@ -428,8 +526,8 @@ function NoirUI:CreateActivityMonitor(opts)
 	})
 	new("TextLabel", {
 		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 18, 0, 13),
-		Size = UDim2.new(1, -18, 0, 12),
+		Position = UDim2.new(0, 16, 0, 13),
+		Size = UDim2.new(1, -16, 0, 12),
 		Font = Theme.Font,
 		Text = "FPS",
 		TextColor3 = Theme.TextDisabled,
@@ -438,13 +536,12 @@ function NoirUI:CreateActivityMonitor(opts)
 		Parent = fpsBox,
 	})
 
-	-- PING
 	local pingBox = new("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0.5, 4, 0, 0), Size = UDim2.new(0.5, -4, 1, 0), Parent = row })
-	icon(pingBox, "wifi", UDim2.new(0, 14, 0, 14), Theme.TextPrimary)
+	renderIcon(pingBox, "wifi", UDim2.new(0, 12, 0, 12), Theme.TextPrimary, UDim2.new(0, 0, 0, 1))
 	local pingLabel = new("TextLabel", {
 		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 18, 0, -3),
-		Size = UDim2.new(1, -18, 0, 16),
+		Position = UDim2.new(0, 16, 0, -3),
+		Size = UDim2.new(1, -16, 0, 16),
 		Font = Theme.FontBold,
 		Text = "0ms",
 		TextColor3 = Theme.TextPrimary,
@@ -454,8 +551,8 @@ function NoirUI:CreateActivityMonitor(opts)
 	})
 	new("TextLabel", {
 		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 18, 0, 13),
-		Size = UDim2.new(1, -18, 0, 12),
+		Position = UDim2.new(0, 16, 0, 13),
+		Size = UDim2.new(1, -16, 0, 12),
 		Font = Theme.Font,
 		Text = "PING",
 		TextColor3 = Theme.TextDisabled,
@@ -466,10 +563,8 @@ function NoirUI:CreateActivityMonitor(opts)
 
 	makeDraggable(card)
 
-	-- loop update fps
 	local frameCount, lastClock = 0, os.clock()
-	local fpsConn
-	fpsConn = RunService.RenderStepped:Connect(function()
+	local fpsConn = registerConn(RunService.RenderStepped:Connect(function()
 		frameCount += 1
 		local now = os.clock()
 		if now - lastClock >= 1 then
@@ -479,11 +574,9 @@ function NoirUI:CreateActivityMonitor(opts)
 			frameCount = 0
 			lastClock = now
 		end
-	end)
+	end))
 
-	-- loop update ping
-	local pingConn
-	pingConn = task.spawn(function()
+	task.spawn(function()
 		while card.Parent do
 			local ok, ping = pcall(function()
 				return Stats.Network.ServerStatsItem["Data Ping"]:GetValue()
@@ -497,14 +590,6 @@ function NoirUI:CreateActivityMonitor(opts)
 		end
 	end)
 
-	local closeBtn = new("TextButton", {
-		BackgroundTransparency = 1,
-		Position = UDim2.new(1, -16, 0, -2),
-		Size = UDim2.new(0, 16, 0, 16),
-		Text = "",
-		Parent = header,
-	})
-	icon(closeBtn, "close", UDim2.new(0, 12, 0, 12), Theme.TextDisabled)
 	closeBtn.MouseButton1Click:Connect(function()
 		if fpsConn then fpsConn:Disconnect() end
 		screenGui:Destroy()
@@ -519,18 +604,18 @@ function NoirUI:CreateActivityMonitor(opts)
 	}
 end
 
--- ============================================================
+-- ================================================================
 -- WINDOW
--- ============================================================
+-- ================================================================
 function NoirUI:CreateWindow(opts)
 	opts = opts or {}
 
-	local screenGui = new("ScreenGui", {
+	local screenGui = registerGui(new("ScreenGui", {
 		Name = "NoirUI",
 		ResetOnSpawn = false,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 		Parent = getScreenGuiParent(),
-	})
+	}))
 
 	local main = new("Frame", {
 		Name = "Main",
@@ -540,31 +625,31 @@ function NoirUI:CreateWindow(opts)
 		Size = Theme.WindowSize,
 		Parent = screenGui,
 	})
-	corner(main)
+	corner(main, Theme.CornerRadiusLg)
 	stroke(main)
-	new("UIPadding", { PaddingTop = UDim.new(0,0) }) -- no-op placeholder kept minimal
 
-	-- TOPBAR
 	local topbar = new("Frame", {
 		BackgroundColor3 = Theme.Surface,
 		Size = UDim2.new(1, 0, 0, 48),
 		Parent = main,
 	})
-	corner(topbar)
+	corner(topbar, Theme.CornerRadiusLg)
 	new("Frame", {
 		BackgroundColor3 = Theme.Surface,
-		Position = UDim2.new(0, 0, 1, -10),
-		Size = UDim2.new(1, 0, 0, 10),
+		Position = UDim2.new(0, 0, 1, -14),
+		Size = UDim2.new(1, 0, 0, 14),
 		Parent = topbar,
 	})
 
+	local titleX = 16
 	if opts.Icon then
-		icon(topbar, opts.Icon, UDim2.new(0, 20, 0, 20), Theme.TextPrimary, UDim2.new(0, 16, 0.5, -10))
+		renderIcon(topbar, opts.Icon, UDim2.new(0, 20, 0, 20), Theme.TextPrimary, UDim2.new(0, 16, 0.5, -10))
+		titleX = 44
 	end
 
 	new("TextLabel", {
 		BackgroundTransparency = 1,
-		Position = UDim2.new(0, opts.Icon and 44 or 16, 0, 6),
+		Position = UDim2.new(0, titleX, 0, 6),
 		Size = UDim2.new(1, -120, 0, 18),
 		Font = Theme.FontBold,
 		Text = opts.Title or "NoirUI",
@@ -576,7 +661,7 @@ function NoirUI:CreateWindow(opts)
 
 	new("TextLabel", {
 		BackgroundTransparency = 1,
-		Position = UDim2.new(0, opts.Icon and 44 or 16, 0, 24),
+		Position = UDim2.new(0, titleX, 0, 24),
 		Size = UDim2.new(1, -120, 0, 14),
 		Font = Theme.Font,
 		Text = opts.SubTitle or "",
@@ -595,22 +680,23 @@ function NoirUI:CreateWindow(opts)
 		Parent = topbar,
 	})
 	corner(closeBtn, Theme.CornerRadiusSm)
-	icon(closeBtn, "close", UDim2.new(0, 13, 0, 13), Theme.TextPrimary, UDim2.new(0.5, -6.5, 0.5, -6.5))
+	renderIcon(closeBtn, "close", UDim2.new(0, 11, 0, 11), Theme.TextPrimary, UDim2.new(0.5, -5.5, 0.5, -5.5))
 
 	local minimizeBtn = new("TextButton", {
 		BackgroundColor3 = Theme.SurfaceAlt,
 		Position = UDim2.new(1, -74, 0.5, -13),
 		Size = UDim2.new(0, 26, 0, 26),
-		Text = "",
+		Text = "—",
+		Font = Theme.FontBold,
+		TextColor3 = Theme.TextPrimary,
+		TextSize = 14,
 		AutoButtonColor = false,
 		Parent = topbar,
 	})
 	corner(minimizeBtn, Theme.CornerRadiusSm)
-	icon(minimizeBtn, "minus", UDim2.new(0, 13, 0, 13), Theme.TextPrimary, UDim2.new(0.5, -6.5, 0.5, -6.5))
 
 	makeDraggable(main, topbar)
 
-	-- SIDEBAR
 	local sidebar = new("Frame", {
 		BackgroundColor3 = Theme.Surface,
 		Position = UDim2.new(0, 0, 0, 48),
@@ -643,7 +729,6 @@ function NoirUI:CreateWindow(opts)
 		Parent = tabList,
 	})
 
-	-- BODY
 	local body = new("Frame", {
 		BackgroundTransparency = 1,
 		Position = UDim2.new(0, Theme.SidebarWidth, 0, 48),
@@ -675,9 +760,9 @@ function NoirUI:CreateWindow(opts)
 	return window
 end
 
--- ============================================================
--- TAB (sidebar item + halaman sendiri)
--- ============================================================
+-- ================================================================
+-- TAB
+-- ================================================================
 function NoirUI:CreateTab(opts)
 	opts = opts or {}
 	if type(opts) == "string" then
@@ -693,8 +778,9 @@ function NoirUI:CreateTab(opts)
 	})
 	corner(btn, Theme.CornerRadiusSm)
 
+	local iconRef
 	if opts.Icon then
-		icon(btn, opts.Icon, UDim2.new(0, 16, 0, 16), Theme.TextSecondary, UDim2.new(0, 12, 0.5, -8))
+		iconRef = renderIcon(btn, opts.Icon, UDim2.new(0, 16, 0, 16), Theme.TextSecondary, UDim2.new(0, 12, 0.5, -8))
 	end
 
 	local label = new("TextLabel", {
@@ -708,8 +794,6 @@ function NoirUI:CreateTab(opts)
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Parent = btn,
 	})
-
-	local iconRef = btn:FindFirstChildOfClass("ImageLabel")
 
 	local page = new("ScrollingFrame", {
 		BackgroundTransparency = 1,
@@ -746,7 +830,9 @@ function NoirUI:CreateTab(opts)
 		page.Visible = true
 		tween(btn, { BackgroundColor3 = Theme.Accent })
 		label.TextColor3 = Theme.Background
-		if iconRef then iconRef.ImageColor3 = Theme.Background end
+		if iconRef and iconRef:IsA("ImageLabel") then
+			iconRef.ImageColor3 = Theme.Background
+		end
 	end
 
 	btn.MouseButton1Click:Connect(selectThisTab)
@@ -760,9 +846,9 @@ function NoirUI:CreateTab(opts)
 	return tab
 end
 
--- ============================================================
+-- ================================================================
 -- SECTION — pemisah visual di dalam tab, punya "Page" sendiri
--- ============================================================
+-- ================================================================
 function NoirUI:AddSection(title)
 	local container = new("Frame", {
 		BackgroundTransparency = 1,
@@ -801,9 +887,9 @@ function NoirUI:AddSection(title)
 	return section
 end
 
--- ============================================================
--- COMPONENTS (dipanggil dari Section atau langsung dari Tab)
--- ============================================================
+-- ================================================================
+-- COMPONENTS
+-- ================================================================
 function NoirUI:AddButton(opts)
 	opts = opts or {}
 	local card = new("TextButton", {
@@ -818,7 +904,7 @@ function NoirUI:AddButton(opts)
 
 	local xOffset = 14
 	if opts.Icon then
-		icon(card, opts.Icon, UDim2.new(0, 16, 0, 16), Theme.TextPrimary, UDim2.new(0, 14, 0.5, -8))
+		renderIcon(card, opts.Icon, UDim2.new(0, 16, 0, 16), Theme.TextPrimary, UDim2.new(0, 14, 0.5, -8))
 		xOffset = 38
 	end
 
@@ -861,7 +947,7 @@ function NoirUI:AddToggle(opts)
 
 	local xOffset = 14
 	if opts.Icon then
-		icon(card, opts.Icon, UDim2.new(0, 16, 0, 16), Theme.TextPrimary, UDim2.new(0, 14, 0.5, -8))
+		renderIcon(card, opts.Icon, UDim2.new(0, 16, 0, 16), Theme.TextPrimary, UDim2.new(0, 14, 0.5, -8))
 		xOffset = 38
 	end
 
@@ -1053,7 +1139,7 @@ function NoirUI:AddDropdown(opts)
 		Parent = head,
 	})
 
-	icon(head, "chevronDown", UDim2.new(0, 14, 0, 14), Theme.TextSecondary, UDim2.new(1, -28, 0.5, -7))
+	renderIcon(head, "chevronDown", UDim2.new(0, 12, 0, 12), Theme.TextSecondary, UDim2.new(1, -26, 0.5, -6))
 
 	local list = new("Frame", {
 		BackgroundTransparency = 1,
