@@ -1862,30 +1862,89 @@ function NoirUI:CreateTab(name, iconKey)
 	end
 
 	function Elements:AddButton(text, callback)
-		callback = callback or function() end
+		local opts = type(text) == "table" and text or { Title = text, Callback = callback }
+		local cb = opts.Callback or function() end
+		local hasDesc = opts.Desc and opts.Desc ~= ""
+		local hasIcon = opts.Icon ~= nil
+
 		local Btn = create("TextButton", {
-			Text = text,
-			Font = Theme.FontMedium,
-			TextSize = 13,
-			TextColor3 = Theme.TextPrimary,
+			Text = "",
 			BackgroundColor3 = Theme.SurfaceLight,
 			BackgroundTransparency = CARD_TRANSPARENCY,
-			Size = UDim2.new(1, 0, 0, 36),
+			Size = UDim2.new(1, 0, 0, hasDesc and 56 or 44),
 			AutoButtonColor = false,
 			Parent = Page,
 		})
-		corner(8, Btn)
+		corner(10, Btn)
 		stroke(Btn, Theme.BorderSoft)
+
+		local textX = 14
+		if hasIcon then
+			local IconBox = create("Frame", {
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.new(0, 12, 0.5, 0),
+				Size = UDim2.fromOffset(30, 30),
+				BackgroundColor3 = Theme.SurfaceHover,
+				Parent = Btn,
+			})
+			corner(8, IconBox)
+			stroke(IconBox, Theme.BorderSoft)
+			makeIcon(IconBox, opts.Icon, 15, Theme.TextPrimary, UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5), 3)
+			textX = 52
+		end
+
+		if hasDesc then
+			create("TextLabel", {
+				Text = opts.Title or "Button",
+				Font = Theme.FontSemibold,
+				TextSize = 13,
+				TextColor3 = Theme.TextPrimary,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				BackgroundTransparency = 1,
+				Position = UDim2.new(0, textX, 0, 11),
+				Size = UDim2.new(1, -(textX + 36), 0, 17),
+				Parent = Btn,
+			})
+			create("TextLabel", {
+				Text = opts.Desc,
+				Font = Theme.Font,
+				TextSize = 11,
+				TextColor3 = Theme.TextSecondary,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				BackgroundTransparency = 1,
+				Position = UDim2.new(0, textX, 0, 29),
+				Size = UDim2.new(1, -(textX + 36), 0, 15),
+				Parent = Btn,
+			})
+		else
+			create("TextLabel", {
+				Text = opts.Title or "Button",
+				Font = Theme.FontSemibold,
+				TextSize = 13,
+				TextColor3 = Theme.TextPrimary,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				BackgroundTransparency = 1,
+				Position = UDim2.new(0, textX, 0, 0),
+				Size = UDim2.new(1, -(textX + 36), 1, 0),
+				Parent = Btn,
+			})
+		end
+
+		makeIcon(Btn, "expand", 13, Theme.TextTertiary, UDim2.new(1, -14, 0.5, 0), Vector2.new(1, 0.5), 3)
+
 		Btn.MouseEnter:Connect(function() tween(Btn, { BackgroundColor3 = Theme.SurfaceHover }, 0.12):Play() end)
 		Btn.MouseLeave:Connect(function() tween(Btn, { BackgroundColor3 = Theme.SurfaceLight }, 0.12):Play() end)
 		Btn.Activated:Connect(function()
-			tween(Btn, { BackgroundColor3 = Theme.Accent, TextColor3 = Theme.Background }, 0.08):Play()
-			task.delay(0.08, function()
+			tween(Btn, { BackgroundColor3 = Theme.SurfaceHover, BackgroundTransparency = 0.05 }, 0.08):Play()
+			task.delay(0.1, function()
 				if Btn.Parent then
-					tween(Btn, { BackgroundColor3 = Theme.SurfaceLight, TextColor3 = Theme.TextPrimary }, 0.15):Play()
+					tween(Btn, { BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY }, 0.15):Play()
 				end
 			end)
-			callback()
+			cb()
 		end)
 		return Btn
 	end
@@ -1987,23 +2046,23 @@ function NoirUI:CreateTab(name, iconKey)
 		callback = callback or function() end
 
 		local Holder = create("Frame", {
-			Size = UDim2.new(1, 0, 0, 36),
+			Size = UDim2.new(1, 0, 0, 44),
 			BackgroundColor3 = Theme.SurfaceLight,
 			BackgroundTransparency = CARD_TRANSPARENCY,
 			Parent = Page,
 		})
-		corner(8, Holder)
+		corner(10, Holder)
 		stroke(Holder, Theme.BorderSoft)
 
 		create("TextLabel", {
 			Text = text,
-			Font = Theme.FontMedium,
+			Font = Theme.FontSemibold,
 			TextSize = 13,
 			TextColor3 = Theme.TextPrimary,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			BackgroundTransparency = 1,
-			Position = UDim2.new(0, 12, 0, 0),
-			Size = UDim2.new(1, -60, 1, 0),
+			Position = UDim2.new(0, 14, 0, 0),
+			Size = UDim2.new(1, -66, 1, 0),
 			Parent = Holder,
 		})
 
@@ -2053,28 +2112,38 @@ function NoirUI:CreateTab(name, iconKey)
 		callback = callback or function() end
 
 		local Holder = create("Frame", {
-			Size = UDim2.new(1, 0, 0, 48),
+			Size = UDim2.new(1, 0, 0, 56),
 			BackgroundColor3 = Theme.SurfaceLight,
 			BackgroundTransparency = CARD_TRANSPARENCY,
 			Parent = Page,
 		})
-		corner(8, Holder)
+		corner(10, Holder)
 		stroke(Holder, Theme.BorderSoft)
 
 		create("TextLabel", {
-			Text = text, Font = Theme.FontMedium, TextSize = 13, TextColor3 = Theme.TextPrimary,
+			Text = text, Font = Theme.FontSemibold, TextSize = 13, TextColor3 = Theme.TextPrimary,
 			TextXAlignment = Enum.TextXAlignment.Left, BackgroundTransparency = 1,
-			Position = UDim2.new(0, 12, 0, 7), Size = UDim2.new(1, -24, 0, 16), Parent = Holder,
+			Position = UDim2.new(0, 14, 0, 10), Size = UDim2.new(1, -76, 0, 17), Parent = Holder,
 		})
 
+		local ValueBadge = create("Frame", {
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, -14, 0, 9),
+			Size = UDim2.fromOffset(44, 20),
+			BackgroundColor3 = Theme.SurfaceHover,
+			Parent = Holder,
+		})
+		corner(6, ValueBadge)
+		stroke(ValueBadge, Theme.BorderSoft)
+
 		local ValueLabel = create("TextLabel", {
-			Text = tostring(default), Font = Theme.FontMedium, TextSize = 12, TextColor3 = Theme.TextSecondary,
-			TextXAlignment = Enum.TextXAlignment.Right, BackgroundTransparency = 1,
-			Position = UDim2.new(0, 12, 0, 7), Size = UDim2.new(1, -24, 0, 16), Parent = Holder,
+			Text = tostring(default), Font = Theme.FontSemibold, TextSize = 11, TextColor3 = Theme.TextPrimary,
+			TextXAlignment = Enum.TextXAlignment.Center, BackgroundTransparency = 1,
+			Size = UDim2.fromScale(1, 1), Parent = ValueBadge,
 		})
 
 		local Track = create("Frame", {
-			Position = UDim2.new(0, 12, 0, 32), Size = UDim2.new(1, -24, 0, 4),
+			Position = UDim2.new(0, 14, 0, 38), Size = UDim2.new(1, -28, 0, 4),
 			BackgroundColor3 = Theme.Track, Parent = Holder,
 		})
 		corner(2, Track)
@@ -2140,16 +2209,16 @@ function NoirUI:CreateTab(name, iconKey)
 		callback = callback or function() end
 
 		local Holder = create("Frame", {
-			Size = UDim2.new(1, 0, 0, 36), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY,
+			Size = UDim2.new(1, 0, 0, 44), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY,
 			ClipsDescendants = false, ZIndex = 5, Parent = Page,
 		})
-		corner(8, Holder)
+		corner(10, Holder)
 		stroke(Holder, Theme.BorderSoft)
 
 		create("TextLabel", {
-			Text = text, Font = Theme.FontMedium, TextSize = 13, TextColor3 = Theme.TextPrimary,
+			Text = text, Font = Theme.FontSemibold, TextSize = 13, TextColor3 = Theme.TextPrimary,
 			TextXAlignment = Enum.TextXAlignment.Left, BackgroundTransparency = 1,
-			Position = UDim2.new(0, 12, 0, 0), Size = UDim2.new(0.5, 0, 1, 0), Parent = Holder,
+			Position = UDim2.new(0, 14, 0, 0), Size = UDim2.new(0.5, 0, 1, 0), Parent = Holder,
 		})
 
 		local SelectedLabel = create("TextLabel", {
@@ -2199,9 +2268,9 @@ function NoirUI:CreateTab(name, iconKey)
 		placeholder = placeholder or "..."
 
 		local Holder = create("Frame", {
-			Size = UDim2.new(1, 0, 0, 36), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY, Parent = Page,
+			Size = UDim2.new(1, 0, 0, 44), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY, Parent = Page,
 		})
-		corner(8, Holder)
+		corner(10, Holder)
 		stroke(Holder, Theme.BorderSoft)
 
 		create("TextLabel", {
@@ -2233,9 +2302,9 @@ function NoirUI:CreateTab(name, iconKey)
 		local currentKey = default
 
 		local Holder = create("Frame", {
-			Size = UDim2.new(1, 0, 0, 36), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY, Parent = Page,
+			Size = UDim2.new(1, 0, 0, 44), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY, Parent = Page,
 		})
-		corner(8, Holder)
+		corner(10, Holder)
 		stroke(Holder, Theme.BorderSoft)
 
 		create("TextLabel", {
@@ -2275,9 +2344,9 @@ function NoirUI:CreateTab(name, iconKey)
 		callback = callback or function() end
 
 		local Holder = create("Frame", {
-			Size = UDim2.new(1, 0, 0, 36), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY, Parent = Page,
+			Size = UDim2.new(1, 0, 0, 44), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY, Parent = Page,
 		})
-		corner(8, Holder)
+		corner(10, Holder)
 		stroke(Holder, Theme.BorderSoft)
 
 		create("TextLabel", {
