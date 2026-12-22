@@ -221,14 +221,18 @@ function NoirUI:CreateWindow(config)
 		Parent = TopBar,
 	})
 
-	local DotHolder = create("Frame", {
-		Position = UDim2.new(0, 16, 0.5, -4),
-		Size = UDim2.fromOffset(8, 8),
-		BackgroundColor3 = Theme.TextPrimary,
+	local TopIcon = create("ImageLabel", {
+		Name = "TopIcon",
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 14, 0.5, 0),
+		Size = UDim2.fromOffset(22, 22),
+		Image = WindowIcon,
+		ScaleType = Enum.ScaleType.Fit,
 		ZIndex = 4,
 		Parent = TopBar,
 	})
-	corner(4, DotHolder)
+	corner(5, TopIcon)
 
 	create("TextLabel", {
 		Text = WindowTitle,
@@ -238,8 +242,8 @@ function NoirUI:CreateWindow(config)
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 32, 0, 0),
-		Size = UDim2.new(0.55, -32, 1, 0),
+		Position = UDim2.new(0, 44, 0, 0),
+		Size = UDim2.new(0.55, -44, 1, 0),
 		ZIndex = 4,
 		Parent = TopBar,
 	})
