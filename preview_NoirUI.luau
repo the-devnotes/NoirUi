@@ -1,4 +1,4 @@
-local NoirUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/the-devnotes/NoirUi/de04fcf/NoirUI.luau"))()
+local NoirUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/the-devnotes/NoirUi/6aeece8/NoirUI.luau"))()
 
 local Window = NoirUI:CreateWindow({
 	Title = "Clipper Hub",
@@ -12,7 +12,7 @@ local Preview = Window:CreateTab("Components", "misc")
 Preview:AddLabel("Cards")
 Preview:AddSettingToggle({
 	Title = "Setting Toggle Card",
-	Desc = "Icon box, title, description & switch",
+	Desc = "Icon box, title, subtitle & switch",
 	Icon = "shield",
 	Default = true,
 	Flag = "PreviewSettingToggle",
@@ -22,7 +22,7 @@ Preview:AddSettingToggle({
 })
 Preview:AddButton({
 	Title = "Action Button Card",
-	Desc = "Consistent Settings-style button with icon",
+	Desc = "Click to trigger callback action",
 	Icon = "cpu",
 	Callback = function()
 		Window:Notify("Button", "Action button clicked.", 2)
@@ -35,35 +35,53 @@ Preview:AddSocialCard({
 	Link = "https://discord.gg/qvbU2m8Bvk",
 	ButtonText = "Copy",
 })
-local sampleStats = Preview:AddStatRow({
-	{ Title = "STAT A", Value = "128", Icon = "activity" },
-	{ Title = "STAT B", Value = "99%", Icon = "gauge" },
-}, 62)
 
 Preview:AddLabel("Controls")
-Preview:AddButton("Standard Button", function()
-	sampleStats[1].Set(tostring(math.random(100, 999)))
-	Window:Notify("Button", "Updated STAT A.", 2)
-end)
-Preview:AddToggle("Standard Toggle", false, function(state)
-	Window:Notify("Toggle", "State: " .. tostring(state), 2)
-end, "PreviewToggle")
+Preview:AddDropdown({
+	Title = "Mode Dropdown",
+	Desc = "Smooth inline expanding selector",
+	Icon = "misc",
+	Options = { "Balanced", "Performance", "Minimal" },
+	Default = "Balanced",
+	Flag = "PreviewDropdown",
+	Callback = function(val)
+		Window:Notify("Dropdown", "Selected: " .. tostring(val), 2)
+	end,
+})
 Preview:AddSlider("Speed Slider", 0, 100, 50, function(val)
 	print("[Preview] Slider:", val)
 end, "PreviewSlider")
-Preview:AddDropdown("Mode Dropdown", { "Balanced", "Performance", "Minimal" }, "Balanced", function(val)
-	Window:Notify("Dropdown", "Selected: " .. tostring(val), 2)
-end, "PreviewDropdown")
 
 Preview:AddLabel("Inputs")
-Preview:AddInput("Text Input", "Type something...", function(text, enter)
-	if enter and text ~= "" then
-		Window:Notify("Input", text, 2.5)
-	end
-end, "PreviewInput")
-Preview:AddKeybind("Sample Keybind", Enum.KeyCode.F, function()
-	Window:Notify("Keybind", "Pressed sample keybind.", 2)
-end, "PreviewKeybind")
-Preview:AddColorPicker("Accent Picker", Color3.fromRGB(255, 255, 255), function(col)
-	print("[Preview] Color:", col)
-end, "PreviewColor")
+Preview:AddInput({
+	Title = "Text Input",
+	Desc = "Custom string or command value",
+	Icon = "script",
+	Placeholder = "Type here...",
+	Flag = "PreviewInput",
+	Callback = function(text, enter)
+		if enter and text ~= "" then
+			Window:Notify("Input", text, 2.5)
+		end
+	end,
+})
+Preview:AddKeybind({
+	Title = "Sample Keybind",
+	Desc = "Click keycap to rebind hotkey",
+	Icon = "settings",
+	Default = Enum.KeyCode.F,
+	Flag = "PreviewKeybind",
+	Callback = function()
+		Window:Notify("Keybind", "Pressed sample keybind.", 2)
+	end,
+})
+Preview:AddColorPicker({
+	Title = "Accent Color",
+	Desc = "Adjust RGB color channels",
+	Icon = "visual",
+	Default = Color3.fromRGB(255, 255, 255),
+	Flag = "PreviewColor",
+	Callback = function(col)
+		print("[Preview] Color:", col)
+	end,
+})
