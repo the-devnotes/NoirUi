@@ -248,8 +248,8 @@ function NoirUI:CreateWindow(config)
 	ScreenGui:SetAttribute("Running", true)
 	self.ScreenGui = ScreenGui
 
-	local winW = math.floor(640 * scale)
-	local winH = math.floor(440 * scale)
+	local winW = math.floor(520 * scale)
+	local winH = math.floor(340 * scale)
 
 	local Main = create("Frame", {
 		Name = "Main",
@@ -265,8 +265,8 @@ function NoirUI:CreateWindow(config)
 	corner(12, Main)
 	stroke(Main, Theme.BorderStrong, 1)
 	create("UISizeConstraint", {
-		MinSize = Vector2.new(340, 280),
-		MaxSize = Vector2.new(780, 540),
+		MinSize = Vector2.new(320, 240),
+		MaxSize = Vector2.new(640, 440),
 		Parent = Main,
 	})
 
@@ -544,7 +544,7 @@ function NoirUI:CreateWindow(config)
 		Parent = Main,
 	})
 
-	local sidebarWExpanded = math.floor(156 * scale)
+	local sidebarWExpanded = math.floor(136 * scale)
 	local sidebarWCollapsed = 52
 
 	local Sidebar = create("Frame", {
