@@ -983,6 +983,133 @@ function NoirUI:CreateWindow(config)
 		end
 	end
 
+	function self:Dialog(opts)
+		opts = opts or {}
+		local existing = Main:FindFirstChild("NoirDialogOverlay")
+		if existing then existing:Destroy() end
+
+		local Overlay = create("Frame", {
+			Name = "NoirDialogOverlay",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+			BackgroundTransparency = 1,
+			Active = true,
+			ZIndex = 40,
+			Parent = Main,
+		})
+
+		local Card = create("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(300, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundColor3 = Theme.Surface,
+			BorderSizePixel = 0,
+			ZIndex = 41,
+			Parent = Overlay,
+		})
+		corner(12, Card)
+		stroke(Card, Theme.BorderStrong, 1)
+		padding(Card, 16)
+		create("UIListLayout", {
+			Padding = UDim.new(0, 10),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Parent = Card,
+		})
+
+		create("TextLabel", {
+			Text = opts.Title or "Confirm",
+			Font = Theme.FontBold,
+			TextSize = 15,
+			TextColor3 = Theme.TextPrimary,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			BackgroundTransparency = 1,
+			Size = UDim2.new(1, 0, 0, 18),
+			LayoutOrder = 1,
+			ZIndex = 42,
+			Parent = Card,
+		})
+
+		create("TextLabel", {
+			Text = opts.Desc or "",
+			Font = Theme.Font,
+			TextSize = 12,
+			TextColor3 = Theme.TextSecondary,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextWrapped = true,
+			BackgroundTransparency = 1,
+			AutomaticSize = Enum.AutomaticSize.Y,
+			Size = UDim2.new(1, 0, 0, 0),
+			LayoutOrder = 2,
+			ZIndex = 42,
+			Parent = Card,
+		})
+
+		local BtnRow = create("Frame", {
+			BackgroundTransparency = 1,
+			Size = UDim2.new(1, 0, 0, 32),
+			LayoutOrder = 3,
+			ZIndex = 42,
+			Parent = Card,
+		})
+		create("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			HorizontalAlignment = Enum.HorizontalAlignment.Right,
+			Padding = UDim.new(0, 8),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Parent = BtnRow,
+		})
+
+		local function closeDialog()
+			if Overlay and Overlay.Parent then
+				tween(Overlay, { BackgroundTransparency = 1 }, 0.14):Play()
+				task.delay(0.15, function()
+					if Overlay and Overlay.Parent then Overlay:Destroy() end
+				end)
+			end
+		end
+
+		local CancelBtn = create("TextButton", {
+			Text = opts.CancelText or "Cancel",
+			Font = Theme.FontSemibold,
+			TextSize = 12,
+			TextColor3 = Theme.TextSecondary,
+			BackgroundColor3 = Theme.SurfaceLight,
+			Size = UDim2.fromOffset(82, 30),
+			AutoButtonColor = false,
+			LayoutOrder = 1,
+			ZIndex = 43,
+			Parent = BtnRow,
+		})
+		corner(7, CancelBtn)
+		stroke(CancelBtn, Theme.BorderSoft)
+		CancelBtn.Activated:Connect(function()
+			closeDialog()
+			if opts.OnCancel then opts.OnCancel() end
+		end)
+
+		local ConfirmBtn = create("TextButton", {
+			Text = opts.ConfirmText or "Confirm",
+			Font = Theme.FontSemibold,
+			TextSize = 12,
+			TextColor3 = Theme.Background,
+			BackgroundColor3 = Theme.Accent,
+			Size = UDim2.fromOffset(88, 30),
+			AutoButtonColor = false,
+			LayoutOrder = 2,
+			ZIndex = 43,
+			Parent = BtnRow,
+		})
+		corner(7, ConfirmBtn)
+		ConfirmBtn.Activated:Connect(function()
+			closeDialog()
+			if opts.OnConfirm then opts.OnConfirm() end
+		end)
+
+		tween(Overlay, { BackgroundTransparency = 0.45 }, 0.15):Play()
+		return { Close = closeDialog }
+	end
+
 	local function startPresencePolling(url)
 		local httpReq = (type(request) == "function" and request)
 			or (type(http_request) == "function" and http_request)
@@ -2484,6 +2611,237 @@ function NoirUI:CreateTab(name, iconKey)
 				refreshChecks()
 			end,
 			Get = function() return selected end,
+		}
+	end
+
+	function Elements:AddMultiDropdown(text, options, defaultList, callback, flag)
+		local opts = type(text) == "table" and text or {
+			Title = text, Options = options, Default = defaultList, Callback = callback, Flag = flag,
+		}
+		local title = opts.Title or "Multi Dropdown"
+		local list = opts.Options or {}
+		local cb = opts.Callback or function() end
+		local fl = opts.Flag
+
+		local selectedMap = {}
+		for _, v in ipairs(opts.Default or {}) do
+			selectedMap[v] = true
+		end
+
+		local function getSelectedList()
+			local out = {}
+			for _, v in ipairs(list) do
+				if selectedMap[v] then table.insert(out, v) end
+			end
+			return out
+		end
+
+		local function formatSummary()
+			local sel = getSelectedList()
+			if #sel == 0 then return "None"
+			elseif #sel == 1 then return tostring(sel[1])
+			else return tostring(#sel) .. " selected" end
+		end
+
+		local optH = 32
+		local gap = 4
+		local expandedH = 56 + 1 + 8 + (#list * optH) + (math.max(#list - 1, 0) * gap) + 10
+
+		local Holder = create("Frame", {
+			Size = UDim2.new(1, 0, 0, 56),
+			BackgroundColor3 = Theme.SurfaceLight,
+			BackgroundTransparency = CARD_TRANSPARENCY,
+			ClipsDescendants = true,
+			Parent = Page,
+		})
+		corner(10, Holder)
+		stroke(Holder, Theme.BorderSoft)
+
+		renderCardHeader(Holder, title, opts.Desc, opts.Icon, 138, 56)
+
+		local SelectBox = create("Frame", {
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -14, 0, 28),
+			Size = UDim2.fromOffset(118, 30),
+			BackgroundColor3 = Theme.SurfaceHover,
+			Parent = Holder,
+		})
+		corner(7, SelectBox)
+		stroke(SelectBox, Theme.BorderSoft)
+
+		local SelectedLabel = create("TextLabel", {
+			Text = formatSummary(),
+			Font = Theme.FontMedium,
+			TextSize = 11,
+			TextColor3 = Theme.TextPrimary,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0, 10, 0, 0),
+			Size = UDim2.new(1, -30, 1, 0),
+			Parent = SelectBox,
+		})
+		local Chevron = makeIcon(SelectBox, "down", 13, Theme.TextSecondary, UDim2.new(1, -8, 0.5, 0), Vector2.new(1, 0.5), 4)
+
+		local OpenBtn = create("TextButton", {
+			Text = "",
+			BackgroundTransparency = 1,
+			Size = UDim2.new(1, 0, 0, 56),
+			Parent = Holder,
+		})
+
+		create("Frame", {
+			Position = UDim2.new(0, 12, 0, 56),
+			Size = UDim2.new(1, -24, 0, 1),
+			BackgroundColor3 = Theme.Border,
+			BackgroundTransparency = Theme.BorderSoft,
+			BorderSizePixel = 0,
+			Parent = Holder,
+		})
+
+		local ListHolder = create("Frame", {
+			Position = UDim2.new(0, 12, 0, 65),
+			Size = UDim2.new(1, -24, 0, math.max(expandedH - 75, 0)),
+			BackgroundTransparency = 1,
+			Parent = Holder,
+		})
+		create("UIListLayout", {
+			Padding = UDim.new(0, gap),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Parent = ListHolder,
+		})
+
+		local open = false
+		OpenBtn.Activated:Connect(function()
+			open = not open
+			tween(Holder, { Size = UDim2.new(1, 0, 0, open and expandedH or 56) }, 0.2):Play()
+			tween(Chevron, { Rotation = open and 180 or 0 }, 0.2):Play()
+		end)
+
+		local optItems = {}
+		local function refreshChecks()
+			for val, pair in pairs(optItems) do
+				local isSel = selectedMap[val] == true
+				pair.Bg.BackgroundTransparency = isSel and 0 or 1
+				pair.Lbl.TextColor3 = isSel and Theme.TextPrimary or Theme.TextSecondary
+				pair.Check.Visible = isSel
+			end
+			SelectedLabel.Text = formatSummary()
+		end
+
+		for i, opt in ipairs(list) do
+			local OptBtn = create("TextButton", {
+				Text = "",
+				BackgroundColor3 = Theme.SurfaceHover,
+				BackgroundTransparency = 1,
+				Size = UDim2.new(1, 0, 0, optH),
+				AutoButtonColor = false,
+				LayoutOrder = i,
+				Parent = ListHolder,
+			})
+			corner(7, OptBtn)
+			local OptLbl = create("TextLabel", {
+				Text = tostring(opt),
+				Font = Theme.FontMedium,
+				TextSize = 12,
+				TextColor3 = Theme.TextSecondary,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				BackgroundTransparency = 1,
+				Position = UDim2.new(0, 10, 0, 0),
+				Size = UDim2.new(1, -34, 1, 0),
+				Parent = OptBtn,
+			})
+			local OptCheck = makeIcon(OptBtn, "check", 13, Theme.TextPrimary, UDim2.new(1, -10, 0.5, 0), Vector2.new(1, 0.5), 4)
+			OptCheck.Visible = false
+			optItems[opt] = { Bg = OptBtn, Lbl = OptLbl, Check = OptCheck }
+
+			OptBtn.Activated:Connect(function()
+				selectedMap[opt] = not selectedMap[opt]
+				refreshChecks()
+				local sel = getSelectedList()
+				if fl then NoirUI.Flags[fl] = sel end
+				cb(sel)
+			end)
+		end
+
+		refreshChecks()
+		if fl then NoirUI.Flags[fl] = getSelectedList() end
+		return {
+			Set = function(values)
+				selectedMap = {}
+				for _, v in ipairs(values or {}) do selectedMap[v] = true end
+				refreshChecks()
+			end,
+			Get = getSelectedList,
+		}
+	end
+
+	function Elements:AddSection(titleOrCfg)
+		local opts = type(titleOrCfg) == "table" and titleOrCfg or { Title = titleOrCfg }
+		local open = opts.DefaultOpen ~= false
+
+		local Header = create("TextButton", {
+			Size = UDim2.new(1, 0, 0, 44),
+			BackgroundColor3 = Theme.SurfaceLight,
+			BackgroundTransparency = CARD_TRANSPARENCY,
+			Text = "",
+			AutoButtonColor = false,
+			Parent = Page,
+		})
+		corner(10, Header)
+		stroke(Header, Theme.BorderSoft)
+
+		local titleX = 14
+		if opts.Icon then
+			makeIcon(Header, opts.Icon, 15, Theme.TextPrimary, UDim2.new(0, 14, 0.5, 0), Vector2.new(0, 0.5), 3)
+			titleX = 36
+		end
+		create("TextLabel", {
+			Text = opts.Title or "Section",
+			Font = Theme.FontSemibold,
+			TextSize = 13,
+			TextColor3 = Theme.TextPrimary,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0, titleX, 0, 0),
+			Size = UDim2.new(1, -(titleX + 34), 1, 0),
+			Parent = Header,
+		})
+		local Chevron = makeIcon(Header, "down", 13, Theme.TextSecondary, UDim2.new(1, -14, 0.5, 0), Vector2.new(1, 0.5), 3)
+		Chevron.Rotation = open and 180 or 0
+
+		local Inner = create("Frame", {
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 1,
+			Visible = open,
+			Parent = Page,
+		})
+		create("UIListLayout", {
+			Padding = UDim.new(0, 8),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Parent = Inner,
+		})
+
+		local function setOpen(state)
+			open = state and true or false
+			Inner.Visible = open
+			tween(Chevron, { Rotation = open and 180 or 0 }, 0.18):Play()
+		end
+		Header.Activated:Connect(function() setOpen(not open) end)
+
+		return {
+			Header = Header,
+			Container = Inner,
+			SetOpen = setOpen,
+			IsOpen = function() return open end,
+			Add = function(_, builderFn)
+				local prevPage = Page
+				Page = Inner
+				pcall(builderFn, Elements)
+				Page = prevPage
+			end,
 		}
 	end
 

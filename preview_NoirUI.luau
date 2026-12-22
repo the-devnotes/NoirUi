@@ -48,6 +48,36 @@ Preview:AddDropdown({
 		Window:Notify("Dropdown", "Selected: " .. tostring(val), 2)
 	end,
 })
+Preview:AddMultiDropdown({
+	Title = "Filters MultiDropdown",
+	Desc = "Select multiple options inline",
+	Icon = "script",
+	Options = { "Common", "Rare", "Epic", "Legendary" },
+	Default = { "Rare", "Legendary" },
+	Flag = "PreviewMultiDropdown",
+	Callback = function(vals)
+		Window:Notify("MultiDropdown", tostring(#vals) .. " selected", 2)
+	end,
+})
+local AdvSec = Preview:AddSection({ Title = "Collapsible Section", Icon = "settings", DefaultOpen = false })
+AdvSec:Add(function(s)
+	s:AddButton({
+		Title = "Open Confirm Dialog",
+		Desc = "Test monochrome confirmation modal",
+		Icon = "shield",
+		Callback = function()
+			Window:Dialog({
+				Title = "Confirm Action",
+				Desc = "Are you sure you want to continue with this demo action?",
+				ConfirmText = "Continue",
+				CancelText = "Cancel",
+				OnConfirm = function()
+					Window:Notify("Dialog", "Confirmed!", 2)
+				end,
+			})
+		end,
+	})
+end)
 Preview:AddSlider("Speed Slider", 0, 100, 50, function(val)
 	print("[Preview] Slider:", val)
 end, "PreviewSlider")

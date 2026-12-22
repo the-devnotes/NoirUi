@@ -72,6 +72,7 @@ Method & properti pada `Window`:
 - `Window:SetSidebarCollapsed(bool)` — buka/tutup sidebar
 - `Window:CreateStatsHUD(opts?)` / `Window:SetStatsHUDVisible(bool)` — kelola Watermark HUD
 - `Window:SetPeerDetected(bool, text?)` — tampilkan/sembunyikan teks peringatan merah di bawah link Discord
+- `Window:Dialog({ Title, Desc, ConfirmText?, CancelText?, OnConfirm?, OnCancel? })` — modal konfirmasi monokrom
 - `Window:SetBackgroundImage(source, transparency?)` — ganti/hapus background `Content`
 - `Window:EditOpenButton({ Enabled?, Draggable?, Icon?, Position?, Size? })` — atur tombol floating
 - `Window:Notify(title, text, duration?)` — tampilkan notifikasi
@@ -90,6 +91,8 @@ Semua kontrol & input konsisten **tinggi `56px`**, `corner(10)`, `CARD_TRANSPARE
 - `AddToggle(text, default, callback, flag)`
 - `AddSlider(text, min, max, default, callback, flag)`
 - `AddDropdown(titleOrCfg, options?, default?, callback?, flag?)` — inline accordion card
+- `AddMultiDropdown(titleOrCfg, options?, defaultList?, callback?, flag?)` — multi-select inline accordion card
+- `AddSection(titleOrCfg)` — grup card buka/tutup (`sec:Add(function(s) ... end)`)
 - `AddInput(titleOrCfg, placeholder?, callback?, flag?)` — text clipping aman (no overflow)
 - `AddKeybind(titleOrCfg, default?, callback?, flag?)`
 - `AddColorPicker(titleOrCfg, default?, callback?, flag?)` — inline accordion card + Touch support
