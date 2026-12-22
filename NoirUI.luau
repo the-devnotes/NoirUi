@@ -714,7 +714,8 @@ function NoirUI:CreateWindow(config)
 			Name = "NoirStatsHUD",
 			AnchorPoint = Vector2.new(0.5, 0),
 			Position = savedPos,
-			Size = UDim2.fromOffset(190, 48),
+			Size = UDim2.fromOffset(0, 46),
+			AutomaticSize = Enum.AutomaticSize.X,
 			BackgroundColor3 = Theme.Surface,
 			BorderSizePixel = 0,
 			Active = true,
@@ -723,45 +724,67 @@ function NoirUI:CreateWindow(config)
 		})
 		corner(12, Pill)
 		stroke(Pill, Theme.BorderStrong, 1)
+		padding(Pill, 0, 9, 12, 0, 0)
+		create("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			Padding = UDim.new(0, 9),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Parent = Pill,
+		})
 
 		local IconWrap = create("Frame", {
-			AnchorPoint = Vector2.new(0, 0.5),
-			Position = UDim2.new(0, 9, 0.5, 0),
-			Size = UDim2.fromOffset(30, 30),
+			Size = UDim2.fromOffset(28, 28),
 			BackgroundColor3 = Theme.SurfaceLight,
+			LayoutOrder = 1,
 			ZIndex = 26,
 			Parent = Pill,
 		})
 		corner(8, IconWrap)
 		stroke(IconWrap, Theme.BorderSoft, 1)
-		makeIcon(IconWrap, "activity", 16, Theme.Accent, UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5), 27)
+		makeIcon(IconWrap, "activity", 15, Theme.Accent, UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5), 27)
 
-		create("TextLabel", {
-			Text = opts.Title or "discord.gg/LangClipper",
-			Font = Theme.FontSemibold,
-			TextSize = 11,
-			TextColor3 = Theme.TextPrimary,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextTruncate = Enum.TextTruncate.AtEnd,
+		local TextWrap = create("Frame", {
 			BackgroundTransparency = 1,
-			Position = UDim2.new(0, 47, 0, 9),
-			Size = UDim2.new(1, -56, 0, 15),
+			Size = UDim2.fromOffset(0, 0),
+			AutomaticSize = Enum.AutomaticSize.XY,
+			LayoutOrder = 2,
 			ZIndex = 26,
 			Parent = Pill,
+		})
+		create("UIListLayout", {
+			FillDirection = Enum.FillDirection.Vertical,
+			Padding = UDim.new(0, 1),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Parent = TextWrap,
 		})
 
 		local StatsLbl = create("TextLabel", {
 			Text = "— FPS  •  — ms",
-			Font = Theme.FontMedium,
+			Font = Theme.FontSemibold,
 			TextSize = 11,
+			TextColor3 = Theme.TextPrimary,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			BackgroundTransparency = 1,
+			AutomaticSize = Enum.AutomaticSize.X,
+			Size = UDim2.fromOffset(0, 14),
+			LayoutOrder = 1,
+			ZIndex = 26,
+			Parent = TextWrap,
+		})
+
+		create("TextLabel", {
+			Text = opts.Title or "discord.gg/LangClipper",
+			Font = Theme.Font,
+			TextSize = 10,
 			TextColor3 = Theme.TextSecondary,
 			TextXAlignment = Enum.TextXAlignment.Left,
-			TextTruncate = Enum.TextTruncate.AtEnd,
 			BackgroundTransparency = 1,
-			Position = UDim2.new(0, 47, 0, 25),
-			Size = UDim2.new(1, -56, 0, 14),
+			AutomaticSize = Enum.AutomaticSize.X,
+			Size = UDim2.fromOffset(0, 13),
+			LayoutOrder = 2,
 			ZIndex = 26,
-			Parent = Pill,
+			Parent = TextWrap,
 		})
 
 		local hudConns = {}
