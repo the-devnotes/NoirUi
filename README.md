@@ -36,8 +36,7 @@ Lihat [template_NoirUI.luau](template_NoirUI.luau) untuk contoh lengkap semua ko
 - `Icon` (`string`) — default logo Clipper Hub (`rbxassetid://102269948329032`)
 - `ToggleKey` (`Enum.KeyCode`, opsional) — shortcut PC buka/tutup window
 - `DefaultTabs` (`boolean`, default `true`) — otomatis membuat tab bawaan dengan urutan terkunci: `Community` (1, header + Discord & YouTube card), `Home` (2, Hero profile + nama game, 2×2 Bento `PLAYERS`/`EXECUTOR`/`SESSION`/`ACCOUNT`, + `Rejoin`/`Server Hop`), tab baru selalu di tengah, dan `Settings` selalu paling bawah
-- `StatsHUD` (`boolean`, default `true`) — menampilkan floating **FPS + Ping HUD** terpisah (draggable, update `0.5s`)
-- `StatsHUDStyle` (`"island" | "watermark" | "chips"`, default `"island"`) — gaya tampilan FPS + Ping HUD
+- `StatsHUD` (`boolean`, default `true`) — menampilkan Watermark HUD monokrom `190×48` dengan ikon `activity` (`discord.gg/LangClipper`, FPS & Ping, drag-only)
 - `DiscordUrl` (`string`, opsional) — default `https://discord.gg/qvbU2m8Bvk`
 - `YouTubeUrl` (`string`, opsional) — default `https://youtube.com/@lang-clipper`
 
@@ -46,9 +45,8 @@ Method & properti pada `Window`:
 - `Window:Toggle(state?)` — buka/tutup window ke floating icon
 - `Window:SetMinimized(state)` — minimize / restore window
 - `Window:SetSidebarCollapsed(bool)` — buka/tutup sidebar
-- `Window:CreateStatsHUD(opts?)` — buat floating **FPS + Ping HUD** (`opts.Style`: `"island" | "watermark" | "chips"`)
-- `Window:SetStatsHUDStyle(style)` — ganti gaya HUD langsung tanpa reset posisi
-- `Window:SetStatsHUDVisible(bool)` — tampilkan/sembunyikan floating FPS + Ping HUD
+- `Window:CreateStatsHUD(opts?)` — buat Watermark HUD monokrom `190×48` (`opts.Title`, `opts.Position`)
+- `Window:SetStatsHUDVisible(bool)` — tampilkan/sembunyikan Watermark HUD
 - `Window:EditOpenButton({ Enabled?, Draggable?, Icon?, Position?, Size? })` — atur tombol floating bulat
 - `Window:Notify(title, text, duration?)` — tampilkan notifikasi
 - `Window:Destroy()` — tutup & bersihkan koneksi
