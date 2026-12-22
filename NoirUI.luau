@@ -797,8 +797,8 @@ function NoirUI:CreateWindow(config)
 			Name = "NoirStatsHUD",
 			AnchorPoint = Vector2.new(0.5, 0),
 			Position = savedPos,
-			Size = UDim2.fromOffset(0, 46),
-			AutomaticSize = Enum.AutomaticSize.X,
+			Size = UDim2.fromOffset(0, 0),
+			AutomaticSize = Enum.AutomaticSize.XY,
 			BackgroundColor3 = Theme.Surface,
 			BorderSizePixel = 0,
 			Active = true,
@@ -807,7 +807,7 @@ function NoirUI:CreateWindow(config)
 		})
 		corner(12, Pill)
 		stroke(Pill, Theme.BorderStrong, 1)
-		padding(Pill, 0, 9, 12, 0, 0)
+		padding(Pill, 0, 9, 12, 8, 8)
 		create("UIListLayout", {
 			FillDirection = Enum.FillDirection.Horizontal,
 			VerticalAlignment = Enum.VerticalAlignment.Center,
@@ -866,6 +866,21 @@ function NoirUI:CreateWindow(config)
 			AutomaticSize = Enum.AutomaticSize.X,
 			Size = UDim2.fromOffset(0, 13),
 			LayoutOrder = 2,
+			ZIndex = 26,
+			Parent = TextWrap,
+		})
+
+		local AlertLbl = create("TextLabel", {
+			Text = opts.AlertText or config.PeerAlertText or "Same script detected in server",
+			Font = Theme.FontSemibold,
+			TextSize = 10,
+			TextColor3 = Theme.Danger,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			BackgroundTransparency = 1,
+			AutomaticSize = Enum.AutomaticSize.X,
+			Size = UDim2.fromOffset(0, 13),
+			Visible = false,
+			LayoutOrder = 3,
 			ZIndex = 26,
 			Parent = TextWrap,
 		})
@@ -938,6 +953,14 @@ function NoirUI:CreateWindow(config)
 			SetVisible = function(v)
 				Pill.Visible = v and true or false
 			end,
+			SetPeerDetected = function(detected, customText)
+				if customText and AlertLbl.Parent then
+					AlertLbl.Text = tostring(customText)
+				end
+				if AlertLbl.Parent then
+					AlertLbl.Visible = detected and true or false
+				end
+			end,
 			Destroy = function()
 				for _, c in ipairs(hudConns) do
 					pcall(function() c:Disconnect() end)
@@ -951,6 +974,45 @@ function NoirUI:CreateWindow(config)
 		}
 		self._statsHUD = handle
 		return handle
+	end
+
+	function self:SetPeerDetected(detected, customText)
+		if self._statsHUD and self._statsHUD.SetPeerDetected then
+			self._statsHUD.SetPeerDetected(detected, customText)
+		end
+	end
+
+	local function startPresencePolling(url)
+		local httpReq = (type(request) == "function" and request)
+			or (type(http_request) == "function" and http_request)
+			or (syn and type(syn.request) == "function" and syn.request)
+		if not httpReq then return end
+
+		task.spawn(function()
+			while ScreenGui and ScreenGui.Parent do
+				local ok, res = pcall(function()
+					return httpReq({
+						Url = url,
+						Method = "POST",
+						Headers = { ["Content-Type"] = "application/json" },
+						Body = HttpService:JSONEncode({
+							jobId = tostring(game.JobId),
+							placeId = tostring(game.PlaceId),
+							userId = tostring(LocalPlayer.UserId),
+						}),
+					})
+				end)
+				if ok and res and res.Body then
+					local decOk, data = pcall(function()
+						return HttpService:JSONDecode(res.Body)
+					end)
+					if decOk and type(data) == "table" then
+						self:SetPeerDetected(data.detected == true)
+					end
+				end
+				task.wait(20)
+			end
+		end)
 	end
 
 	function self:SetStatsHUDVisible(state)
@@ -969,6 +1031,10 @@ function NoirUI:CreateWindow(config)
 
 	if config.StatsHUD ~= false then
 		self:CreateStatsHUD()
+	end
+
+	if type(config.PresenceUrl) == "string" and config.PresenceUrl ~= "" then
+		startPresencePolling(config.PresenceUrl)
 	end
 
 	if config.DefaultTabs ~= false then

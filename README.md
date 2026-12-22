@@ -8,6 +8,7 @@ Flat minimal Roblox Luau UI library (monokrom hitam-putih, border tipis, Lucide 
 - `template_NoirUI.luau` — template siap pakai
 - `preview_NoirUI.luau` — showcase / preview semua komponen (tab `Components`)
 - `bg_v1.jpg` — aset background default area `Content`
+- `api/presence.js` — Vercel Serverless Function untuk deteksi sesama pengguna script di server yang sama
 
 ## Pemakaian Produksi
 
@@ -53,6 +54,8 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/the-devnotes/NoirUi/m
 - `Icon` (`string`) — default logo Clipper Hub (`rbxassetid://102269948329032`)
 - `ToggleKey` (`Enum.KeyCode`, opsional) — shortcut PC buka/tutup window
 - `StatsHUD` (`boolean`, default `true`) — Watermark HUD monokrom (`FPS • ms` di atas, `discord.gg/LangClipper` di bawah, ikon `activity`, auto-width, drag-only)
+- `PresenceUrl` (`string`, opsional) — URL endpoint Vercel `/api/presence` untuk deteksi sesama user di server yang sama (polling tiap `20s`)
+- `PeerAlertText` (`string`, opsional) — teks peringatan merah di bawah link Discord saat terdeteksi (default `"Same script detected in server"`)
 - `BackgroundImage` (`string|false`, opsional) — default `bg_v1.jpg` via `getcustomasset` (khusus area `Content`, sidebar & topbar tetap solid); isi `false` atau `""` untuk mematikan
 - `BackgroundImageTransparency` (`number`, default `0.42`)
 - `DefaultTabs` (`boolean`, default `true`) — tab bawaan dengan urutan terkunci:
@@ -69,6 +72,7 @@ Method & properti pada `Window`:
 - `Window:SetMinimized(state)` — minimize / restore window
 - `Window:SetSidebarCollapsed(bool)` — buka/tutup sidebar
 - `Window:CreateStatsHUD(opts?)` / `Window:SetStatsHUDVisible(bool)` — kelola Watermark HUD
+- `Window:SetPeerDetected(bool, text?)` — tampilkan/sembunyikan teks peringatan merah di bawah link Discord
 - `Window:SetBackgroundImage(source, transparency?)` — ganti/hapus background `Content`
 - `Window:EditOpenButton({ Enabled?, Draggable?, Icon?, Position?, Size? })` — atur tombol floating
 - `Window:Notify(title, text, duration?)` — tampilkan notifikasi
