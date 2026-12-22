@@ -1,8 +1,7 @@
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
-local RunService = game:GetService("RunService")
-local Stats = game:GetService("Stats")
+local MarketplaceService = game:GetService("MarketplaceService")
 local TeleportService = game:GetService("TeleportService")
 local HttpService = game:GetService("HttpService")
 
@@ -148,6 +147,7 @@ local Icons = {
 	refresh   = "rbxassetid://10734933222",
 	server    = "rbxassetid://10734949856",
 	wifi      = "rbxassetid://10747382504",
+	clock     = "rbxassetid://10709805144",
 }
 
 local function makeIcon(parent, iconKey, sizePx, color, pos, anchor, zIndex)
@@ -728,36 +728,48 @@ function NoirUI:CreateWindow(config)
 			ButtonText = "Copy Link",
 		})
 
-		Home:AddProfileCard()
-		Home:AddLabel("Server Stats")
-		local statHandles = Home:AddStatRow({
-			{ Title = "PING", Value = "— ms", Icon = "wifi" },
-			{ Title = "FPS", Value = "—", Icon = "gauge" },
-			{ Title = "PLAYERS", Value = "—", Icon = "users" },
-		})
+		Home:AddProfileCard({ ShowGame = true })
 
-		local frameCount = 0
-		local lastUpdate = os.clock()
-		reg(RunService.RenderStepped:Connect(function()
-			frameCount = frameCount + 1
-			local now = os.clock()
-			local elapsed = now - lastUpdate
-			if elapsed >= 0.5 then
-				local fps = math.floor(frameCount / elapsed + 0.5)
-				frameCount = 0
-				lastUpdate = now
-				local pingText = "— ms"
-				local ok, pingVal = pcall(function()
-					return Stats.Network.ServerStatsItem["Data Ping"]:GetValue()
-				end)
-				if ok and type(pingVal) == "number" then
-					pingText = math.floor(pingVal + 0.5) .. " ms"
-				end
-				statHandles[1].Set(pingText)
-				statHandles[2].Set(tostring(fps))
-				statHandles[3].Set(#Players:GetPlayers() .. "/" .. Players.MaxPlayers)
+		local execName = "Unknown"
+		if type(identifyexecutor) == "function" then
+			local ok, name = pcall(identifyexecutor)
+			if ok and name and tostring(name) ~= "" then
+				execName = tostring(name)
 			end
-		end))
+		end
+
+		Home:AddLabel("Overview")
+		local row1 = Home:AddStatRow({
+			{ Title = "PLAYERS", Value = #Players:GetPlayers() .. "/" .. Players.MaxPlayers, Icon = "users" },
+			{ Title = "EXECUTOR", Value = execName, Icon = "script" },
+		}, 62)
+		local row2 = Home:AddStatRow({
+			{ Title = "SESSION", Value = "00:00", Icon = "clock" },
+			{ Title = "ACCOUNT", Value = tostring(LocalPlayer.AccountAge) .. "d", Icon = "player" },
+		}, 62)
+
+		local function updatePlayers()
+			row1[1].Set(#Players:GetPlayers() .. "/" .. Players.MaxPlayers)
+		end
+		reg(Players.PlayerAdded:Connect(updatePlayers))
+		reg(Players.PlayerRemoving:Connect(updatePlayers))
+
+		local startedAt = os.clock()
+		task.spawn(function()
+			while ScreenGui and ScreenGui.Parent do
+				task.wait(1)
+				if not ScreenGui.Parent then break end
+				local elapsed = math.floor(os.clock() - startedAt)
+				local hrs = math.floor(elapsed / 3600)
+				local mins = math.floor((elapsed % 3600) / 60)
+				local secs = elapsed % 60
+				if hrs > 0 then
+					row2[1].Set(string.format("%02d:%02d:%02d", hrs, mins, secs))
+				else
+					row2[1].Set(string.format("%02d:%02d", mins, secs))
+				end
+			end
+		end)
 
 		Home:AddLabel("Quick Actions")
 		Home:AddActionRow({
@@ -1086,24 +1098,32 @@ function NoirUI:CreateTab(name, iconKey)
 		return Card
 	end
 
-	function Elements:AddProfileCard()
+	function Elements:AddProfileCard(opts)
+		opts = opts or {}
+		local showGame = opts.ShowGame == true
 		local Card = create("Frame", {
-			Size = UDim2.new(1, 0, 0, 68),
+			Size = UDim2.new(1, 0, 0, showGame and 106 or 72),
 			BackgroundColor3 = Theme.SurfaceLight,
 			Parent = Page,
 		})
 		corner(10, Card)
 		stroke(Card, Theme.BorderStrong)
 
+		local Top = create("Frame", {
+			Size = UDim2.new(1, 0, 0, 72),
+			BackgroundTransparency = 1,
+			Parent = Card,
+		})
+
 		local Avatar = create("ImageLabel", {
 			BackgroundColor3 = Theme.SurfaceHover,
 			AnchorPoint = Vector2.new(0, 0.5),
-			Position = UDim2.new(0, 12, 0.5, 0),
-			Size = UDim2.fromOffset(44, 44),
+			Position = UDim2.new(0, 14, 0.5, 0),
+			Size = UDim2.fromOffset(48, 48),
 			ScaleType = Enum.ScaleType.Crop,
-			Parent = Card,
+			Parent = Top,
 		})
-		corner(10, Avatar)
+		corner(12, Avatar)
 		stroke(Avatar, Theme.BorderSoft)
 
 		task.spawn(function()
@@ -1122,14 +1142,14 @@ function NoirUI:CreateTab(name, iconKey)
 		create("TextLabel", {
 			Text = LocalPlayer.DisplayName,
 			Font = Theme.FontBold,
-			TextSize = 14,
+			TextSize = 15,
 			TextColor3 = Theme.TextPrimary,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 			BackgroundTransparency = 1,
-			Position = UDim2.new(0, 66, 0, 15),
-			Size = UDim2.new(1, -150, 0, 18),
-			Parent = Card,
+			Position = UDim2.new(0, 74, 0, 16),
+			Size = UDim2.new(1, -158, 0, 20),
+			Parent = Top,
 		})
 
 		create("TextLabel", {
@@ -1140,17 +1160,17 @@ function NoirUI:CreateTab(name, iconKey)
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 			BackgroundTransparency = 1,
-			Position = UDim2.new(0, 66, 0, 35),
-			Size = UDim2.new(1, -150, 0, 16),
-			Parent = Card,
+			Position = UDim2.new(0, 74, 0, 38),
+			Size = UDim2.new(1, -158, 0, 16),
+			Parent = Top,
 		})
 
 		local Badge = create("Frame", {
 			AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, -12, 0.5, 0),
+			Position = UDim2.new(1, -14, 0.5, 0),
 			Size = UDim2.fromOffset(66, 24),
 			BackgroundColor3 = Theme.SurfaceHover,
-			Parent = Card,
+			Parent = Top,
 		})
 		corner(6, Badge)
 		stroke(Badge, Theme.BorderSoft)
@@ -1175,6 +1195,47 @@ function NoirUI:CreateTab(name, iconKey)
 			Size = UDim2.new(1, -26, 1, 0),
 			Parent = Badge,
 		})
+
+		if showGame then
+			create("Frame", {
+				Position = UDim2.new(0, 14, 0, 72),
+				Size = UDim2.new(1, -28, 0, 1),
+				BackgroundColor3 = Theme.Border,
+				BackgroundTransparency = Theme.BorderSoft,
+				BorderSizePixel = 0,
+				Parent = Card,
+			})
+
+			local Footer = create("Frame", {
+				Position = UDim2.new(0, 0, 0, 72),
+				Size = UDim2.new(1, 0, 0, 34),
+				BackgroundTransparency = 1,
+				Parent = Card,
+			})
+			makeIcon(Footer, "world", 13, Theme.TextTertiary, UDim2.new(0, 14, 0.5, 0), Vector2.new(0, 0.5), 3)
+
+			local GameLbl = create("TextLabel", {
+				Text = "Place " .. tostring(game.PlaceId),
+				Font = Theme.FontMedium,
+				TextSize = 11,
+				TextColor3 = Theme.TextSecondary,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				BackgroundTransparency = 1,
+				Position = UDim2.new(0, 34, 0, 0),
+				Size = UDim2.new(1, -48, 1, 0),
+				Parent = Footer,
+			})
+
+			task.spawn(function()
+				local ok, info = pcall(function()
+					return MarketplaceService:GetProductInfo(game.PlaceId)
+				end)
+				if ok and info and info.Name and GameLbl.Parent then
+					GameLbl.Text = info.Name
+				end
+			end)
+		end
 
 		return Card
 	end

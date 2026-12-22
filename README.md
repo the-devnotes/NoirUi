@@ -35,7 +35,7 @@ Lihat [template_NoirUI.luau](template_NoirUI.luau) untuk contoh lengkap semua ko
 - `SubTitle` (`string`) — default `"v2.0"`
 - `Icon` (`string`) — default logo Clipper Hub (`rbxassetid://102269948329032`)
 - `ToggleKey` (`Enum.KeyCode`, opsional) — shortcut PC buka/tutup window
-- `DefaultTabs` (`boolean`, default `true`) — otomatis membuat tab bawaan dengan urutan terkunci: `Community` (1, header + Discord & YouTube card), `Home` (2, Bento profile + live `PING`/`FPS`/`PLAYERS` + `Rejoin`/`Server Hop`), tab baru selalu di tengah, dan `Settings` selalu paling bawah
+- `DefaultTabs` (`boolean`, default `true`) — otomatis membuat tab bawaan dengan urutan terkunci: `Community` (1, header + Discord & YouTube card), `Home` (2, Hero profile + nama game, 2×2 Bento `PLAYERS`/`EXECUTOR`/`SESSION`/`ACCOUNT`, + `Rejoin`/`Server Hop`), tab baru selalu di tengah, dan `Settings` selalu paling bawah
 - `DiscordUrl` (`string`, opsional) — default `https://discord.gg/qvbU2m8Bvk`
 - `YouTubeUrl` (`string`, opsional) — default `https://youtube.com/@lang-clipper`
 
@@ -52,7 +52,7 @@ Method & properti pada `Window`:
 Mengembalikan `Elements` dengan builder:
 - `AddHeaderCard({ Title, SubTitle, Icon })`
 - `AddSocialCard({ Title, SubTitle, Icon, Link, ButtonText })`
-- `AddProfileCard()`
+- `AddProfileCard({ ShowGame? })`
 - `AddStatRow(tiles, height?)` — mengembalikan `{ [i] = { Set(val) } }`
 - `AddActionRow(actions)`
 - `AddLabel(text)`
@@ -65,4 +65,4 @@ Mengembalikan `Elements` dengan builder:
 - `AddColorPicker(text, default, callback, flag)`
 
 ### Icon Keys (Lucide `ImageLabel`)
-`"community"`, `"users"`, `"home"`, `"player"`, `"visual"`, `"settings"`, `"script"`, `"misc"`, `"combat"`, `"world"`, `"close"`, `"minimize"`, `"search"`, `"collapse"`, `"expand"`, `"down"`, `"check"`, `"copy"`, `"link"`, `"discord"`, `"youtube"`, `"external"`, `"activity"`, `"gauge"`, `"refresh"`, `"server"`, `"wifi"`
+`"community"`, `"users"`, `"home"`, `"player"`, `"visual"`, `"settings"`, `"script"`, `"misc"`, `"combat"`, `"world"`, `"close"`, `"minimize"`, `"search"`, `"collapse"`, `"expand"`, `"down"`, `"check"`, `"copy"`, `"link"`, `"discord"`, `"youtube"`, `"external"`, `"activity"`, `"gauge"`, `"refresh"`, `"server"`, `"wifi"`, `"clock"`
