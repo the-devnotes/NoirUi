@@ -650,9 +650,11 @@ function NoirUI:CreateWindow(opts)
 		Parent = topbar,
 	})
 
+	local defaultLogo = "rbxassetid://102269948329032"
+	local windowIcon = opts.Icon or defaultLogo
 	local titleX = 16
-	if opts.Icon then
-		renderIcon(topbar, opts.Icon, UDim2.new(0, 20, 0, 20), Theme.TextPrimary, UDim2.new(0, 16, 0.5, -10))
+	if windowIcon then
+		renderIcon(topbar, windowIcon, UDim2.new(0, 20, 0, 20), Theme.TextPrimary, UDim2.new(0, 16, 0.5, -10))
 		titleX = 44
 	end
 
@@ -765,11 +767,11 @@ function NoirUI:CreateWindow(opts)
 		ZIndex = 10,
 		Parent = screenGui,
 	})
-	local openCorner = corner(openBtn, Theme.CornerRadiusLg)
+	local openCorner = corner(openBtn, UDim.new(1, 0))
 	local openStroke = stroke(openBtn)
 	local openIcon = renderIcon(
 		openBtn,
-		opts.Icon or "home",
+		windowIcon,
 		UDim2.new(0, 24, 0, 24),
 		Theme.TextPrimary,
 		UDim2.new(0.5, -12, 0.5, -12)

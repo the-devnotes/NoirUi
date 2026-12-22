@@ -102,5 +102,7 @@ Menampilkan floating monitor (FPS + Ping). Mengembalikan objek dengan method `.D
 
 ## Daftar Icon & Glyph (`NoirUI.luau`)
 
+- **Default Window & Floating Icon**: `rbxassetid://102269948329032` (Clipper Hub logo)
+- **Custom Asset (`ImageLabel`)**: mendukung string `rbxassetid://...` dan `rbxasset://...` langsung
 - **Asset Roblox (`ImageLabel`)**: `"home"`, `"settings"`, `"play"`, `"close"`, `"minus"`, `"chevronDown"`, `"search"`, `"chat"`, `"backpack"`, `"report"`, `"friends"`, `"leaderboard"`
 - **Glyph Unicode**: `"activity"`, `"gauge"`, `"wifi"`, `"bolt"`, `"shield"`, `"info"`, `"dot"`

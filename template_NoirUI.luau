@@ -25,15 +25,21 @@ local NoirUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/the-de
 -- 2. SPLASH SCREEN (opsional, tampil dulu sebelum window utama)
 -- ============================================================
 NoirUI:Splash({
-	Title = "ClipperHub",
+	Title = "Clipper Hub",
 	SubTitle = "Memuat script...",
 	Duration = 1.2,
 	OnComplete = function()
-		-- window utama baru dibuat SETELAH splash selesai
 		local Window = NoirUI:CreateWindow({
-			Title = "ClipperHub",
+			Title = "Clipper Hub",
 			SubTitle = "Noir Theme",
-			Icon = "home",
+			Icon = "rbxassetid://102269948329032",
+			ToggleKey = Enum.KeyCode.RightShift,
+		})
+
+		Window:EditOpenButton({
+			Icon = "rbxassetid://102269948329032",
+			CornerRadius = UDim.new(1, 0),
+			Draggable = true,
 		})
 
 		-- ========================================================
