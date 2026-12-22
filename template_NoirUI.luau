@@ -1,4 +1,4 @@
-local NoirUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/the-devnotes/NoirUi/b3c640c/NoirUI.luau"))()
+local NoirUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/the-devnotes/NoirUi/3da72c4/NoirUI.luau"))()
 
 local Window = NoirUI:CreateWindow({
 	Title = "Clipper Hub",
