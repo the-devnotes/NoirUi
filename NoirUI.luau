@@ -279,7 +279,7 @@ function NoirUI:CreateWindow(config)
 		ZIndex = 20,
 		Parent = ScreenGui,
 	})
-	corner(23, OpenBtn)
+	corner(10, OpenBtn)
 	stroke(OpenBtn, Theme.BorderStrong, 1)
 
 	local OpenIcon = create("ImageLabel", {
@@ -292,7 +292,7 @@ function NoirUI:CreateWindow(config)
 		ZIndex = 21,
 		Parent = OpenBtn,
 	})
-	corner(17, OpenIcon)
+	corner(8, OpenIcon)
 
 	self.OpenButton = OpenBtn
 	local openEnabled = true
