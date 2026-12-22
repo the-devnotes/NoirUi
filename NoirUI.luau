@@ -190,6 +190,7 @@ function NoirUI:CreateWindow(config)
 		Name = EXISTING_NAME,
 		ResetOnSpawn = false,
 		IgnoreGuiInset = true,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 		DisplayOrder = 999,
 		Parent = GuiParent,
 	})
@@ -723,8 +724,9 @@ function NoirUI:CreateWindow(config)
 end
 
 function NoirUI:CreateTab(name, iconKey)
-	if self.Tabs[name] then
-		return self.Tabs[name].Elements
+	local Window = self
+	if Window.Tabs[name] then
+		return Window.Tabs[name].Elements
 	end
 
 	local lowerName = tostring(name):lower()
@@ -987,7 +989,7 @@ function NoirUI:CreateTab(name, iconKey)
 			if copied then
 				BtnLbl.Text = "Copied"
 				BtnIcon.Image = Icons.check
-				self:Notify("Clipboard", title .. " link copied.", 2.5)
+				Window:Notify("Clipboard", title .. " link copied.", 2.5)
 				task.delay(1.2, function()
 					if BtnLbl.Parent then
 						BtnLbl.Text = btnText
@@ -995,7 +997,7 @@ function NoirUI:CreateTab(name, iconKey)
 					end
 				end)
 			else
-				self:Notify("Clipboard", "Executor does not support clipboard.", 3)
+				Window:Notify("Clipboard", "Executor does not support clipboard.", 3)
 			end
 		end)
 
