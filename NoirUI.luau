@@ -3,6 +3,8 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local Stats = game:GetService("Stats")
+local Lighting = game:GetService("Lighting")
+local VirtualUser = game:GetService("VirtualUser")
 local MarketplaceService = game:GetService("MarketplaceService")
 local TeleportService = game:GetService("TeleportService")
 local HttpService = game:GetService("HttpService")
@@ -150,6 +152,10 @@ local Icons = {
 	server    = "rbxassetid://10734949856",
 	wifi      = "rbxassetid://10747382504",
 	clock     = "rbxassetid://10709805144",
+	lock      = "rbxassetid://10723434711",
+	shield    = "rbxassetid://10734951847",
+	cpu       = "rbxassetid://10709813383",
+	flame     = "rbxassetid://10723376114",
 }
 
 local function makeIcon(parent, iconKey, sizePx, color, pos, anchor, zIndex)
@@ -487,7 +493,7 @@ function NoirUI:CreateWindow(config)
 		end))
 	end
 
-	if config.DefaultTabs == false and config.ToggleKey then
+	if config.ToggleKey then
 		reg(UserInputService.InputBegan:Connect(function(input, gameProcessed)
 			if not gameProcessed and input.KeyCode == config.ToggleKey then
 				self:Toggle()
@@ -1000,31 +1006,200 @@ function NoirUI:CreateWindow(config)
 		})
 
 		Settings:AddLabel("Interface")
-		Settings:AddToggle("Show Stats HUD", config.StatsHUD ~= false, function(state)
-			self:SetStatsHUDVisible(state)
-		end, "ShowStatsHUD")
-		Settings:AddToggle("Lock Floating Button", false, function(state)
-			self:EditOpenButton({ Draggable = not state })
-		end, "LockFloatingBtn")
-		Settings:AddToggle("Collapse Sidebar", false, function(state)
-			self:SetSidebarCollapsed(state)
-		end, "CollapseSidebar")
-		Settings:AddKeybind("Toggle UI Key", config.ToggleKey or Enum.KeyCode.RightShift, function()
-			self:Toggle()
-		end, "ToggleUIKey")
+		Settings:AddSettingToggle({
+			Title = "Show Stats HUD",
+			Desc = "Display FPS, ping & discord watermark",
+			Icon = "activity",
+			Default = config.StatsHUD ~= false,
+			Flag = "ShowStatsHUD",
+			Callback = function(state)
+				self:SetStatsHUDVisible(state)
+			end,
+		})
+		Settings:AddSettingToggle({
+			Title = "Lock Floating Button",
+			Desc = "Prevent accidentally dragging the open button",
+			Icon = "lock",
+			Default = false,
+			Flag = "LockFloatingBtn",
+			Callback = function(state)
+				self:EditOpenButton({ Draggable = not state })
+			end,
+		})
 
 		Settings:AddLabel("Utilities")
-		Settings:AddButton("Copy Discord Invite", function()
-			local link = config.DiscordUrl or DEFAULT_DISCORD
-			if copyToClipboard(link) then
-				self:Notify("Clipboard", "Discord invite copied.", 2.5)
-			else
-				self:Notify("Clipboard", "Executor does not support clipboard.", 3)
+		local antiAfkConn
+		Settings:AddSettingToggle({
+			Title = "Anti-AFK",
+			Desc = "Prevent 20-minute idle disconnect",
+			Icon = "shield",
+			Default = false,
+			Flag = "AntiAFK",
+			Callback = function(state)
+				if state then
+					if antiAfkConn then antiAfkConn:Disconnect() end
+					antiAfkConn = LocalPlayer.Idled:Connect(function()
+						pcall(function()
+							VirtualUser:CaptureController()
+							VirtualUser:ClickButton2(Vector2.new())
+						end)
+					end)
+					reg(antiAfkConn)
+				elseif antiAfkConn then
+					antiAfkConn:Disconnect()
+					antiAfkConn = nil
+				end
+			end,
+		})
+
+		local boostActive = false
+		local boostConn
+		local savedLighting = {}
+		local savedTerrain = {}
+		local savedQuality
+		local savedEffects = {}
+		local savedParts = {}
+
+		local function stripInstance(inst)
+			if inst:IsA("ParticleEmitter") or inst:IsA("Trail") or inst:IsA("Beam")
+				or inst:IsA("Smoke") or inst:IsA("Fire") or inst:IsA("Sparkles") then
+				if savedEffects[inst] == nil then
+					savedEffects[inst] = inst.Enabled
+				end
+				inst.Enabled = false
+			elseif inst:IsA("PostEffect") then
+				if savedEffects[inst] == nil then
+					savedEffects[inst] = inst.Enabled
+				end
+				inst.Enabled = false
+			elseif inst:IsA("BasePart") then
+				if savedParts[inst] == nil then
+					savedParts[inst] = {
+						Material = inst.Material,
+						Reflectance = inst.Reflectance,
+						CastShadow = inst.CastShadow,
+					}
+				end
+				inst.Material = Enum.Material.SmoothPlastic
+				inst.Reflectance = 0
+				inst.CastShadow = false
 			end
-		end)
-		Settings:AddButton("Destroy UI", function()
-			self:Destroy()
-		end)
+		end
+
+		local function setFpsBoost(enabled)
+			boostActive = enabled and true or false
+			if boostActive then
+				savedLighting = {
+					GlobalShadows = Lighting.GlobalShadows,
+					FogEnd = Lighting.FogEnd,
+					Brightness = Lighting.Brightness,
+					EnvDiffuse = Lighting.EnvironmentDiffuseScale,
+					EnvSpec = Lighting.EnvironmentSpecularScale,
+				}
+				pcall(function()
+					Lighting.GlobalShadows = false
+					Lighting.FogEnd = 9e9
+					Lighting.EnvironmentDiffuseScale = 0
+					Lighting.EnvironmentSpecularScale = 0
+				end)
+				pcall(function()
+					savedQuality = settings().Rendering.QualityLevel
+					settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+				end)
+				local terrain = workspace:FindFirstChildOfClass("Terrain")
+				if terrain then
+					savedTerrain = {
+						WaveSize = terrain.WaterWaveSize,
+						WaveSpeed = terrain.WaterWaveSpeed,
+						Reflectance = terrain.WaterReflectance,
+						Transparency = terrain.WaterTransparency,
+					}
+					pcall(function()
+						terrain.WaterWaveSize = 0
+						terrain.WaterWaveSpeed = 0
+						terrain.WaterReflectance = 0
+						terrain.WaterTransparency = 0
+					end)
+				end
+				task.spawn(function()
+					for _, inst in ipairs(Lighting:GetChildren()) do
+						if not boostActive then return end
+						stripInstance(inst)
+					end
+					local count = 0
+					for _, inst in ipairs(workspace:GetDescendants()) do
+						if not boostActive then return end
+						stripInstance(inst)
+						count = count + 1
+						if count % 400 == 0 then
+							task.wait()
+						end
+					end
+				end)
+				if boostConn then boostConn:Disconnect() end
+				boostConn = workspace.DescendantAdded:Connect(function(inst)
+					if boostActive then
+						stripInstance(inst)
+					end
+				end)
+				reg(boostConn)
+			else
+				if boostConn then
+					boostConn:Disconnect()
+					boostConn = nil
+				end
+				if savedLighting.GlobalShadows ~= nil then
+					pcall(function()
+						Lighting.GlobalShadows = savedLighting.GlobalShadows
+						Lighting.FogEnd = savedLighting.FogEnd
+						Lighting.Brightness = savedLighting.Brightness
+						Lighting.EnvironmentDiffuseScale = savedLighting.EnvDiffuse
+						Lighting.EnvironmentSpecularScale = savedLighting.EnvSpec
+					end)
+				end
+				if savedQuality ~= nil then
+					pcall(function()
+						settings().Rendering.QualityLevel = savedQuality
+					end)
+				end
+				local terrain = workspace:FindFirstChildOfClass("Terrain")
+				if terrain and savedTerrain.WaveSize ~= nil then
+					pcall(function()
+						terrain.WaterWaveSize = savedTerrain.WaveSize
+						terrain.WaterWaveSpeed = savedTerrain.WaveSpeed
+						terrain.WaterReflectance = savedTerrain.Reflectance
+						terrain.WaterTransparency = savedTerrain.Transparency
+					end)
+				end
+				for inst, prev in pairs(savedEffects) do
+					if inst and inst.Parent then
+						pcall(function() inst.Enabled = prev end)
+					end
+				end
+				for inst, prev in pairs(savedParts) do
+					if inst and inst.Parent then
+						pcall(function()
+							inst.Material = prev.Material
+							inst.Reflectance = prev.Reflectance
+							inst.CastShadow = prev.CastShadow
+						end)
+					end
+				end
+				savedEffects = {}
+				savedParts = {}
+			end
+		end
+
+		Settings:AddSettingToggle({
+			Title = "FPS Boost",
+			Desc = "Strip shadows, water waves, particles & post-FX",
+			Icon = "cpu",
+			Default = false,
+			Flag = "FPSBoost",
+			Callback = function(state)
+				setFpsBoost(state)
+			end,
+		})
 	end
 
 	return self
@@ -1631,6 +1806,97 @@ function NoirUI:CreateTab(name, iconKey)
 			callback()
 		end)
 		return Btn
+	end
+
+	function Elements:AddSettingToggle(opts)
+		opts = opts or {}
+		local default = opts.Default or false
+		local callback = opts.Callback or function() end
+		local flag = opts.Flag
+
+		local Holder = create("Frame", {
+			Size = UDim2.new(1, 0, 0, 56),
+			BackgroundColor3 = Theme.SurfaceLight,
+			Parent = Page,
+		})
+		corner(10, Holder)
+		stroke(Holder, Theme.BorderSoft)
+
+		local IconBox = create("Frame", {
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = UDim2.new(0, 12, 0.5, 0),
+			Size = UDim2.fromOffset(32, 32),
+			BackgroundColor3 = Theme.SurfaceHover,
+			Parent = Holder,
+		})
+		corner(8, IconBox)
+		stroke(IconBox, Theme.BorderSoft)
+		local Ic = makeIcon(IconBox, opts.Icon or "settings", 16, default and Theme.TextPrimary or Theme.TextSecondary, UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5), 3)
+
+		create("TextLabel", {
+			Text = opts.Title or "Setting",
+			Font = Theme.FontSemibold,
+			TextSize = 13,
+			TextColor3 = Theme.TextPrimary,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0, 54, 0, 11),
+			Size = UDim2.new(1, -114, 0, 17),
+			Parent = Holder,
+		})
+
+		create("TextLabel", {
+			Text = opts.Desc or "",
+			Font = Theme.Font,
+			TextSize = 11,
+			TextColor3 = Theme.TextSecondary,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0, 54, 0, 29),
+			Size = UDim2.new(1, -114, 0, 15),
+			Parent = Holder,
+		})
+
+		local SwitchBg = create("Frame", {
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -14, 0.5, 0),
+			Size = UDim2.fromOffset(38, 20),
+			BackgroundColor3 = default and Theme.Accent or Theme.Track,
+			Parent = Holder,
+		})
+		corner(10, SwitchBg)
+
+		local Knob = create("Frame", {
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = default and UDim2.new(1, -18, 0.5, 0) or UDim2.new(0, 2, 0.5, 0),
+			Size = UDim2.fromOffset(16, 16),
+			BackgroundColor3 = default and Theme.Background or Color3.fromRGB(140, 140, 146),
+			Parent = SwitchBg,
+		})
+		corner(8, Knob)
+
+		local state = default
+		local ClickDetector = create("TextButton", {
+			Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0), Parent = Holder,
+		})
+
+		local function setState(newState)
+			state = newState and true or false
+			if flag then NoirUI.Flags[flag] = state end
+			tween(SwitchBg, { BackgroundColor3 = state and Theme.Accent or Theme.Track }, 0.15):Play()
+			tween(Knob, {
+				Position = state and UDim2.new(1, -18, 0.5, 0) or UDim2.new(0, 2, 0.5, 0),
+				BackgroundColor3 = state and Theme.Background or Color3.fromRGB(140, 140, 146),
+			}, 0.15):Play()
+			tween(Ic, { ImageColor3 = state and Theme.TextPrimary or Theme.TextSecondary }, 0.15):Play()
+			callback(state)
+		end
+
+		ClickDetector.Activated:Connect(function() setState(not state) end)
+		if flag then NoirUI.Flags[flag] = state end
+		return { Set = setState, Get = function() return state end }
 	end
 
 	function Elements:AddToggle(text, default, callback, flag)
