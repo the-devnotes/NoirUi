@@ -712,11 +712,12 @@ function NoirUI:CreateWindow(config)
 		local Pill = create("Frame", {
 			Name = "NoirStatsHUD",
 			AnchorPoint = Vector2.new(0.5, 0),
-			Position = opts.Position or UDim2.new(0.5, 0, 0, 12),
+			Position = opts.Position or UDim2.new(0.5, 0, 0, 60),
 			Size = UDim2.fromOffset(186, 36),
 			BackgroundColor3 = Theme.Surface,
 			BorderSizePixel = 0,
-			ZIndex = 19,
+			Active = true,
+			ZIndex = 25,
 			Parent = ScreenGui,
 		})
 		corner(10, Pill)
