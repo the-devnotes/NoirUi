@@ -6,6 +6,7 @@ Flat minimal Roblox UI library (hitam-putih, border tipis, clean).
 
 - `NoirUI.luau` — library utama NoirUI v2
 - `template_NoirUI.luau` — template siap pakai
+- `preview_NoirUI.luau` — showcase / preview semua komponen (tab `Components`)
 - `bg_v1.jpg` — aset background
 
 ## Pemakaian Dasar
