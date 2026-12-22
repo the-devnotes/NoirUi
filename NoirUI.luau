@@ -643,6 +643,9 @@ function NoirUI:CreateWindow(config)
 		Size = UDim2.new(1, -12, 1, -84),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
+		ScrollingEnabled = true,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		ElasticBehavior = Enum.ElasticBehavior.Always,
 		ScrollBarThickness = 2,
 		ScrollBarImageColor3 = Theme.TextTertiary,
 		CanvasSize = UDim2.new(0, 0, 0, 0),
@@ -656,7 +659,7 @@ function NoirUI:CreateWindow(config)
 		Parent = TabListFrame,
 	})
 	reg(TabListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-		TabListFrame.CanvasSize = UDim2.fromOffset(0, TabListLayout.AbsoluteContentSize.Y + 16)
+		TabListFrame.CanvasSize = UDim2.fromOffset(0, TabListLayout.AbsoluteContentSize.Y + 24)
 	end))
 
 	local Content = create("Frame", {
@@ -2432,6 +2435,8 @@ function NoirUI:CreateTab(name, iconKey)
 		local Box = create("TextBox", {
 			PlaceholderText = ph, Text = "", Font = Theme.Font, TextSize = 12,
 			TextColor3 = Theme.TextPrimary, PlaceholderColor3 = Theme.TextTertiary,
+			TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false,
+			ClipsDescendants = true,
 			BackgroundColor3 = Theme.Track, AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, -14, 0.5, 0),
 			Size = UDim2.fromOffset(146, 30), ClearTextOnFocus = false, Parent = Holder,
@@ -2499,7 +2504,8 @@ function NoirUI:CreateTab(name, iconKey)
 		local fl = opts.Flag
 
 		local Holder = create("Frame", {
-			Size = UDim2.new(1, 0, 0, 56), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY, Parent = Page,
+			Size = UDim2.new(1, 0, 0, 56), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY,
+			ClipsDescendants = true, Parent = Page,
 		})
 		corner(10, Holder)
 		stroke(Holder, Theme.BorderSoft)
@@ -2508,28 +2514,34 @@ function NoirUI:CreateTab(name, iconKey)
 
 		local Preview = create("TextButton", {
 			Text = "", BackgroundColor3 = def, AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, -14, 0.5, 0), Size = UDim2.fromOffset(38, 24), Parent = Holder,
+			Position = UDim2.new(1, -14, 0, 28), Size = UDim2.fromOffset(38, 24), Parent = Holder,
 		})
 		corner(7, Preview)
 		stroke(Preview, Theme.BorderStrong)
 
-		local Popup = create("Frame", {
-			Position = UDim2.new(0, 0, 1, 4), Size = UDim2.new(1, 0, 0, 100),
-			BackgroundColor3 = Theme.SurfaceHover, Visible = false, ZIndex = 10, Parent = Holder,
+		create("Frame", {
+			Position = UDim2.new(0, 12, 0, 56),
+			Size = UDim2.new(1, -24, 0, 1),
+			BackgroundColor3 = Theme.Border,
+			BackgroundTransparency = Theme.BorderSoft,
+			BorderSizePixel = 0,
+			Parent = Holder,
 		})
-		corner(8, Popup)
-		stroke(Popup, Theme.BorderStrong)
-		padding(Popup, 10)
-		create("UIListLayout", { Padding = UDim.new(0, 4), Parent = Popup })
+
+		local Popup = create("Frame", {
+			Position = UDim2.new(0, 12, 0, 62), Size = UDim2.new(1, -24, 0, 96),
+			BackgroundTransparency = 1, Parent = Holder,
+		})
+		create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = Popup })
 
 		local function makeChannel(labelText, order, getVal, setVal)
-			local Row = create("Frame", { Size = UDim2.new(1, 0, 0, 24), BackgroundTransparency = 1, LayoutOrder = order, Parent = Popup })
+			local Row = create("Frame", { Size = UDim2.new(1, 0, 0, 26), BackgroundTransparency = 1, LayoutOrder = order, Parent = Popup })
 			create("TextLabel", {
-				Text = labelText, Font = Theme.Font, TextSize = 11, TextColor3 = Theme.TextSecondary,
-				BackgroundTransparency = 1, Size = UDim2.fromOffset(16, 24), Parent = Row,
+				Text = labelText, Font = Theme.FontSemibold, TextSize = 11, TextColor3 = Theme.TextSecondary,
+				BackgroundTransparency = 1, Size = UDim2.fromOffset(16, 26), Parent = Row,
 			})
 			local Track = create("Frame", {
-				Position = UDim2.new(0, 20, 0.5, -2), Size = UDim2.new(1, -24, 0, 4),
+				Position = UDim2.new(0, 22, 0.5, -2), Size = UDim2.new(1, -26, 0, 4),
 				BackgroundColor3 = Theme.Track, Parent = Row,
 			})
 			corner(2, Track)
@@ -2542,14 +2554,24 @@ function NoirUI:CreateTab(name, iconKey)
 				setVal(math.floor(rel * 255))
 			end
 			Track.InputBegan:Connect(function(input)
-				if input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = true; update(input.Position.X) end
+				if input.UserInputType == Enum.UserInputType.MouseButton1
+					or input.UserInputType == Enum.UserInputType.Touch then
+					dragging = true
+					update(input.Position.X)
+				end
 			end)
-			UserInputService.InputChanged:Connect(function(input)
-				if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then update(input.Position.X) end
-			end)
-			UserInputService.InputEnded:Connect(function(input)
-				if input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
-			end)
+			table.insert(Window._connections, UserInputService.InputChanged:Connect(function(input)
+				if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+					or input.UserInputType == Enum.UserInputType.Touch) then
+					update(input.Position.X)
+				end
+			end))
+			table.insert(Window._connections, UserInputService.InputEnded:Connect(function(input)
+				if input.UserInputType == Enum.UserInputType.MouseButton1
+					or input.UserInputType == Enum.UserInputType.Touch then
+					dragging = false
+				end
+			end))
 		end
 
 		local r, g, b = def.R * 255, def.G * 255, def.B * 255
@@ -2564,7 +2586,10 @@ function NoirUI:CreateTab(name, iconKey)
 		makeChannel("B", 3, function() return b end, function(v) b = v; applyColor() end)
 
 		local open = false
-		Preview.Activated:Connect(function() open = not open; Popup.Visible = open end)
+		Preview.Activated:Connect(function()
+			open = not open
+			tween(Holder, { Size = UDim2.new(1, 0, 0, open and 164 or 56) }, 0.2):Play()
+		end)
 
 		if fl then NoirUI.Flags[fl] = def end
 		return { Set = function(c) Preview.BackgroundColor3 = c end }
