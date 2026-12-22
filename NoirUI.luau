@@ -200,6 +200,15 @@ local function renderIcon(parent, key, size, color, position)
 			Position = position,
 			Parent = parent,
 		})
+	elseif type(key) == "string" and (key:sub(1, 13) == "rbxassetid://" or key:sub(1, 11) == "rbxasset://") then
+		return new("ImageLabel", {
+			BackgroundTransparency = 1,
+			Image = key,
+			Size = size,
+			Position = position,
+			ScaleType = Enum.ScaleType.Fit,
+			Parent = parent,
+		})
 	elseif Glyphs[key] then
 		return new("TextLabel", {
 			BackgroundTransparency = 1,
@@ -761,9 +770,9 @@ function NoirUI:CreateWindow(opts)
 	local openIcon = renderIcon(
 		openBtn,
 		opts.Icon or "home",
-		UDim2.new(0, 20, 0, 20),
+		UDim2.new(0, 24, 0, 24),
 		Theme.TextPrimary,
-		UDim2.new(0.5, -10, 0.5, -10)
+		UDim2.new(0.5, -12, 0.5, -12)
 	)
 	local openEnabled = true
 	local openDraggable = true
@@ -809,9 +818,9 @@ function NoirUI:CreateWindow(opts)
 			openIcon = renderIcon(
 				openBtn,
 				cfg.Icon,
-				UDim2.new(0, 20, 0, 20),
+				UDim2.new(0, 24, 0, 24),
 				Theme.TextPrimary,
-				UDim2.new(0.5, -10, 0.5, -10)
+				UDim2.new(0.5, -12, 0.5, -12)
 			)
 		end
 	end
