@@ -83,9 +83,10 @@ local Theme = {
 	Stroke          = Color3.fromRGB(42, 42, 45),
 	Accent          = Color3.fromRGB(240, 240, 242),
 	AccentDim       = Color3.fromRGB(170, 170, 173),
-	TextPrimary     = Color3.fromRGB(235, 235, 237),
-	TextSecondary   = Color3.fromRGB(150, 150, 155),
-	TextDisabled    = Color3.fromRGB(85, 85, 90),
+	BorderLight     = Color3.fromRGB(255, 255, 255),
+	TextPrimary     = Color3.fromRGB(245, 245, 248),
+	TextSecondary   = Color3.fromRGB(168, 168, 178),
+	TextDisabled    = Color3.fromRGB(100, 100, 108),
 	Good            = Color3.fromRGB(225, 225, 225),
 	Warn            = Color3.fromRGB(255, 200, 90),
 	Bad             = Color3.fromRGB(235, 110, 110),
@@ -99,8 +100,8 @@ local Theme = {
 	CornerRadiusSm  = UDim.new(0, 9),
 	CornerRadiusLg  = UDim.new(0, 18),
 	StrokeThickness = 1,
-	CardTransparency   = 0.34,
-	StrokeTransparency = 0.45,
+	CardTransparency   = 0.28,
+	StrokeTransparency = 0.86,
 
 	TweenFast = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 	TweenInfo = TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
@@ -694,7 +695,7 @@ function NoirUI:CreateWindow(opts)
 		Parent = screenGui,
 	})
 	corner(main, Theme.CornerRadiusLg)
-	stroke(main)
+	stroke(main, Theme.BorderLight, 1, 0.82)
 
 	local topbar = new("Frame", {
 		BackgroundColor3 = Theme.Surface,
@@ -720,7 +721,8 @@ function NoirUI:CreateWindow(opts)
 
 	local sidebarBtn = new("TextButton", {
 		Name = "SidebarToggle",
-		BackgroundColor3 = Theme.SurfaceAlt,
+		BackgroundColor3 = Theme.BorderLight,
+		BackgroundTransparency = 1,
 		Position = UDim2.new(0, 12, 0.5, -14),
 		Size = UDim2.new(0, 28, 0, 28),
 		Text = "",
@@ -769,7 +771,8 @@ function NoirUI:CreateWindow(opts)
 	})
 
 	local closeBtn = new("TextButton", {
-		BackgroundColor3 = Theme.SurfaceAlt,
+		BackgroundColor3 = Theme.BorderLight,
+		BackgroundTransparency = 1,
 		Position = UDim2.new(1, -40, 0.5, -14),
 		Size = UDim2.new(0, 28, 0, 28),
 		Text = "",
@@ -781,18 +784,28 @@ function NoirUI:CreateWindow(opts)
 	renderIcon(closeBtn, "close", UDim2.new(0, 11, 0, 11), Theme.TextPrimary, UDim2.new(0.5, -5.5, 0.5, -5.5)).ZIndex = 6
 
 	local minimizeBtn = new("TextButton", {
-		BackgroundColor3 = Theme.SurfaceAlt,
+		BackgroundColor3 = Theme.BorderLight,
+		BackgroundTransparency = 1,
 		Position = UDim2.new(1, -74, 0.5, -14),
 		Size = UDim2.new(0, 28, 0, 28),
-		Text = "—",
+		Text = "−",
 		Font = Theme.FontBold,
 		TextColor3 = Theme.TextPrimary,
-		TextSize = 14,
+		TextSize = 15,
 		AutoButtonColor = false,
 		ZIndex = 5,
 		Parent = topbar,
 	})
 	corner(minimizeBtn, Theme.CornerRadiusSm)
+
+	for _, tb in ipairs({ closeBtn, minimizeBtn }) do
+		registerConn(tb.MouseEnter:Connect(function()
+			tween(tb, { BackgroundTransparency = 0.88 }, Theme.TweenFast)
+		end))
+		registerConn(tb.MouseLeave:Connect(function()
+			tween(tb, { BackgroundTransparency = 1 }, Theme.TweenFast)
+		end))
+	end
 
 	makeDraggable(main, topbar)
 
@@ -856,7 +869,7 @@ function NoirUI:CreateWindow(opts)
 		Size = UDim2.fromScale(1, 1),
 		ScaleType = Enum.ScaleType.Crop,
 		Image = "",
-		ImageTransparency = opts.BackgroundImageTransparency or 0.35,
+		ImageTransparency = opts.BackgroundImageTransparency or 0.42,
 		Visible = false,
 		ZIndex = 1,
 		Parent = body,
@@ -932,10 +945,10 @@ function NoirUI:CreateWindow(opts)
 		applyLayout(true)
 	end))
 	registerConn(sidebarBtn.MouseEnter:Connect(function()
-		tween(sidebarBtn, { BackgroundColor3 = Theme.SurfaceRaised }, Theme.TweenFast)
+		tween(sidebarBtn, { BackgroundTransparency = 0.88 }, Theme.TweenFast)
 	end))
 	registerConn(sidebarBtn.MouseLeave:Connect(function()
-		tween(sidebarBtn, { BackgroundColor3 = Theme.SurfaceAlt }, Theme.TweenFast)
+		tween(sidebarBtn, { BackgroundTransparency = 1 }, Theme.TweenFast)
 	end))
 
 	local openBtn = new("TextButton", {
@@ -1072,13 +1085,13 @@ function NoirUI:CreateWindow(opts)
 		end))
 	end
 
-	closeBtn.MouseButton1Click:Connect(function()
+	registerConn(closeBtn.Activated:Connect(function()
 		screenGui:Destroy()
-	end)
+	end))
 
-	minimizeBtn.MouseButton1Click:Connect(function()
+	registerConn(minimizeBtn.Activated:Connect(function()
 		setMinimized(true)
-	end)
+	end))
 
 	return window
 end
@@ -1093,17 +1106,31 @@ function NoirUI:CreateTab(opts)
 	end
 
 	local btn = new("TextButton", {
-		BackgroundColor3 = Theme.SurfaceAlt,
+		BackgroundColor3 = Theme.BorderLight,
+		BackgroundTransparency = 1,
 		Size = UDim2.new(1, 0, 0, 36),
 		Text = "",
 		AutoButtonColor = false,
+		ZIndex = 4,
 		Parent = self.TabBar,
 	})
 	corner(btn, Theme.CornerRadiusSm)
 
+	local indicator = new("Frame", {
+		Name = "ActiveIndicator",
+		BackgroundColor3 = Theme.Accent,
+		BackgroundTransparency = 1,
+		Position = UDim2.new(0, 0, 0.5, -8),
+		Size = UDim2.new(0, 3, 0, 16),
+		ZIndex = 5,
+		Parent = btn,
+	})
+	corner(indicator, UDim.new(1, 0))
+
 	local iconRef
 	if opts.Icon then
 		iconRef = renderIcon(btn, opts.Icon, UDim2.new(0, 16, 0, 16), Theme.TextSecondary, UDim2.new(0, 12, 0.5, -8))
+		iconRef.ZIndex = 5
 	end
 
 	local label = new("TextLabel", {
@@ -1115,6 +1142,8 @@ function NoirUI:CreateTab(opts)
 		TextColor3 = Theme.TextSecondary,
 		TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		ZIndex = 5,
 		Parent = btn,
 	})
 
@@ -1140,26 +1169,44 @@ function NoirUI:CreateTab(opts)
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	})
 
-	local tab = setmetatable({ Button = btn, Page = page, Window = self, Sections = {} }, { __index = NoirUI })
+	local tab = setmetatable({
+		Button = btn,
+		Indicator = indicator,
+		Label = label,
+		Icon = iconRef,
+		Page = page,
+		Window = self,
+		Sections = {},
+	}, { __index = NoirUI })
 
 	local function selectThisTab()
 		for _, t in pairs(self.Tabs) do
 			t.Page.Visible = false
-			tween(t.Button, { BackgroundColor3 = Theme.SurfaceAlt })
-			local lbl = t.Button:FindFirstChildOfClass("TextLabel")
-			if lbl then lbl.TextColor3 = Theme.TextSecondary end
-			local ic = t.Button:FindFirstChildOfClass("ImageLabel")
-			if ic then ic.ImageColor3 = Theme.TextSecondary end
+			tween(t.Button, { BackgroundTransparency = 1 }, Theme.TweenFast)
+			if t.Indicator then tween(t.Indicator, { BackgroundTransparency = 1 }, Theme.TweenFast) end
+			if t.Label then t.Label.TextColor3 = Theme.TextSecondary end
+			if t.Icon and t.Icon:IsA("ImageLabel") then t.Icon.ImageColor3 = Theme.TextSecondary end
 		end
 		page.Visible = true
-		tween(btn, { BackgroundColor3 = Theme.Accent })
-		label.TextColor3 = Theme.Background
+		tween(btn, { BackgroundTransparency = 0.90 }, Theme.TweenFast)
+		tween(indicator, { BackgroundTransparency = 0 }, Theme.TweenFast)
+		label.TextColor3 = Theme.TextPrimary
 		if iconRef and iconRef:IsA("ImageLabel") then
-			iconRef.ImageColor3 = Theme.Background
+			iconRef.ImageColor3 = Theme.TextPrimary
 		end
 	end
 
-	btn.MouseButton1Click:Connect(selectThisTab)
+	registerConn(btn.MouseEnter:Connect(function()
+		if not page.Visible then
+			tween(btn, { BackgroundTransparency = 0.95 }, Theme.TweenFast)
+		end
+	end))
+	registerConn(btn.MouseLeave:Connect(function()
+		if not page.Visible then
+			tween(btn, { BackgroundTransparency = 1 }, Theme.TweenFast)
+		end
+	end))
+	registerConn(btn.Activated:Connect(selectThisTab))
 
 	table.insert(self.Tabs, tab)
 	if self._firstTab then
@@ -1225,7 +1272,7 @@ function NoirUI:AddButton(opts)
 		Parent = self.Page,
 	})
 	corner(card)
-	stroke(card, Theme.Stroke, 1, Theme.StrokeTransparency)
+	stroke(card, Theme.BorderLight, 1, Theme.StrokeTransparency)
 
 	local xOffset = 14
 	if opts.Icon then
@@ -1269,7 +1316,7 @@ function NoirUI:AddToggle(opts)
 		Parent = self.Page,
 	})
 	corner(card)
-	stroke(card, Theme.Stroke, 1, Theme.StrokeTransparency)
+	stroke(card, Theme.BorderLight, 1, Theme.StrokeTransparency)
 
 	local xOffset = 14
 	if opts.Icon then
@@ -1341,7 +1388,7 @@ function NoirUI:AddSlider(opts)
 		Parent = self.Page,
 	})
 	corner(card)
-	stroke(card, Theme.Stroke, 1, Theme.StrokeTransparency)
+	stroke(card, Theme.BorderLight, 1, Theme.StrokeTransparency)
 	new("UIPadding", {
 		PaddingTop = UDim.new(0, 8), PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14),
 		Parent = card,
@@ -1433,7 +1480,7 @@ function NoirUI:AddDropdown(opts)
 		Parent = self.Page,
 	})
 	corner(card)
-	stroke(card, Theme.Stroke, 1, Theme.StrokeTransparency)
+	stroke(card, Theme.BorderLight, 1, Theme.StrokeTransparency)
 
 	local head = new("TextButton", {
 		BackgroundTransparency = 1,
