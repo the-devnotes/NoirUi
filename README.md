@@ -35,8 +35,10 @@ Lihat [template_NoirUI.luau](template_NoirUI.luau) untuk contoh lengkap semua ko
 - `SubTitle` (`string`) — default `"v2.0"`
 - `Icon` (`string`) — default logo Clipper Hub (`rbxassetid://102269948329032`)
 - `ToggleKey` (`Enum.KeyCode`, opsional) — shortcut PC buka/tutup window
+- `DefaultTabs` (`boolean`, default `true`) — otomatis membuat tab bawaan dengan urutan terkunci: `Community` (1), `Home` (2), tab baru selalu di tengah, dan `Settings` selalu paling bawah
 
 Method & properti pada `Window`:
+- `Window:GetTab(name)` — ambil `Elements` dari tab yang sudah ada (termasuk `Community`, `Home`, `Settings`)
 - `Window:Toggle(state?)` — buka/tutup window ke floating icon
 - `Window:SetMinimized(state)` — minimize / restore window
 - `Window:SetSidebarCollapsed(bool)` — buka/tutup sidebar
@@ -56,4 +58,4 @@ Mengembalikan `Elements` dengan builder:
 - `AddColorPicker(text, default, callback, flag)`
 
 ### Icon Keys (Lucide `ImageLabel`)
-`"home"`, `"player"`, `"visual"`, `"settings"`, `"script"`, `"misc"`, `"combat"`, `"world"`, `"close"`, `"minimize"`, `"search"`, `"collapse"`, `"expand"`, `"down"`, `"check"`
+`"community"`, `"users"`, `"home"`, `"player"`, `"visual"`, `"settings"`, `"script"`, `"misc"`, `"combat"`, `"world"`, `"close"`, `"minimize"`, `"search"`, `"collapse"`, `"expand"`, `"down"`, `"check"`

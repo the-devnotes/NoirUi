@@ -100,8 +100,10 @@ local function tween(obj, props, time, style, dir)
 end
 
 local Icons = {
-	home     = "rbxassetid://10723407389",
-	player   = "rbxassetid://10747373176",
+	home      = "rbxassetid://10723407389",
+	community = "rbxassetid://10747373426",
+	users     = "rbxassetid://10747373426",
+	player    = "rbxassetid://10747373176",
 	visual   = "rbxassetid://10723346959",
 	settings = "rbxassetid://10734950309",
 	script   = "rbxassetid://10723367380",
@@ -661,12 +663,37 @@ function NoirUI:CreateWindow(config)
 		end
 	end))
 
+	function self:GetTab(name)
+		local t = self.Tabs[name]
+		return t and t.Elements or nil
+	end
+
 	tween(Main, { BackgroundTransparency = 0 }, 0.25):Play()
+
+	if config.DefaultTabs ~= false then
+		self:CreateTab("Community", "community")
+		self:CreateTab("Home", "home")
+		self:CreateTab("Settings", "settings")
+	end
 
 	return self
 end
 
 function NoirUI:CreateTab(name, iconKey)
+	if self.Tabs[name] then
+		return self.Tabs[name].Elements
+	end
+
+	local lowerName = tostring(name):lower()
+	local tabOrder = 10 + #self.Tabs
+	if lowerName == "community" then
+		tabOrder = 1
+	elseif lowerName == "home" then
+		tabOrder = 2
+	elseif lowerName == "settings" then
+		tabOrder = 9999
+	end
+
 	local TabButton = create("TextButton", {
 		Name = name .. "_TabBtn",
 		Size = UDim2.new(1, 0, 0, 34),
@@ -674,6 +701,7 @@ function NoirUI:CreateTab(name, iconKey)
 		BackgroundTransparency = 1,
 		Text = "",
 		AutoButtonColor = false,
+		LayoutOrder = tabOrder,
 		ZIndex = 3,
 		Parent = self.TabListFrame,
 	})
