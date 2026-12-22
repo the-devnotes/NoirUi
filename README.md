@@ -1,15 +1,15 @@
-# NoirUI v2
+# NoirUI v2.0
 
-Flat minimal Roblox UI library (hitam-putih, border tipis, clean).
+Flat minimal Roblox Luau UI library (monokrom hitam-putih, border tipis, Lucide `ImageLabel` icons, mobile-friendly).
 
 ## File di Repository
 
-- `NoirUI.luau` — library utama NoirUI v2
+- `NoirUI.luau` — library utama (production)
 - `template_NoirUI.luau` — template siap pakai
 - `preview_NoirUI.luau` — showcase / preview semua komponen (tab `Components`)
-- `bg_v1.jpg` — aset background
+- `bg_v1.jpg` — aset background default area `Content`
 
-## Pemakaian Dasar
+## Pemakaian Produksi
 
 ```lua
 local NoirUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/the-devnotes/NoirUi/master/NoirUI.luau"))()
@@ -18,16 +18,32 @@ local Window = NoirUI:CreateWindow({
 	Title = "Clipper Hub",
 	SubTitle = "v2.0",
 	ToggleKey = Enum.KeyCode.RightShift,
+	StatsHUD = true,
 })
 
-local Home = Window:CreateTab("Home", "home")
-Home:AddLabel("Welcome")
-Home:AddButton("Say Hello", function()
-	Window:Notify("Hai!", "Button berhasil ditekan.", 3)
-end)
+local Main = Window:CreateTab("Main", "script")
+Main:AddLabel("Features")
+Main:AddSettingToggle({
+	Title = "Example Feature",
+	Desc = "Consistent 56px card with icon & description",
+	Icon = "cpu",
+	Default = false,
+	Flag = "ExampleFeature",
+	Callback = function(state)
+		Window:Notify("Toggle", "State: " .. tostring(state), 2)
+	end,
+})
 ```
 
-Lihat [template_NoirUI.luau](template_NoirUI.luau) untuk contoh lengkap semua komponen.
+Template siap pakai:
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/the-devnotes/NoirUi/master/template_NoirUI.luau"))()
+```
+
+Preview semua komponen:
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/the-devnotes/NoirUi/master/preview_NoirUI.luau"))()
+```
 
 ## API Reference
 
@@ -36,40 +52,44 @@ Lihat [template_NoirUI.luau](template_NoirUI.luau) untuk contoh lengkap semua ko
 - `SubTitle` (`string`) — default `"v2.0"`
 - `Icon` (`string`) — default logo Clipper Hub (`rbxassetid://102269948329032`)
 - `ToggleKey` (`Enum.KeyCode`, opsional) — shortcut PC buka/tutup window
-- `DefaultTabs` (`boolean`, default `true`) — otomatis membuat tab bawaan dengan urutan terkunci: `Community` (1, header + Discord & YouTube card), `Home` (2, Hero profile + nama game, 2×2 Bento `PLAYERS`/`EXECUTOR`/`SESSION`/`ACCOUNT`, + `Rejoin`/`Server Hop`), tab baru selalu di tengah, dan `Settings` selalu paling bawah (`Show Stats HUD`, `Lock Floating Button`, `Anti-AFK`, `FPS Boost`)
-- `StatsHUD` (`boolean`, default `true`) — menampilkan Watermark HUD monokrom `190×48` dengan ikon `activity` (`discord.gg/LangClipper`, FPS & Ping, drag-only)
-- `BackgroundImage` (`string|false`, opsional) — default `bg_v1.jpg` dari repo via `getcustomasset` (hanya di area konten, **sidebar & topbar tetap bersih**); isi `false` atau `""` untuk mematikan
+- `StatsHUD` (`boolean`, default `true`) — Watermark HUD monokrom (`FPS • ms` di atas, `discord.gg/LangClipper` di bawah, ikon `activity`, auto-width, drag-only)
+- `BackgroundImage` (`string|false`, opsional) — default `bg_v1.jpg` via `getcustomasset` (khusus area `Content`, sidebar & topbar tetap solid); isi `false` atau `""` untuk mematikan
 - `BackgroundImageTransparency` (`number`, default `0.42`)
+- `DefaultTabs` (`boolean`, default `true`) — tab bawaan dengan urutan terkunci:
+  1. `Community` (Header + Discord & YouTube card)
+  2. `Home` (Hero profile + nama game, 2×2 Bento `PLAYERS`/`EXECUTOR`/`SESSION`/`ACCOUNT`, + `Rejoin`/`Server Hop`)
+  3. Tab fitur buatanmu (`Window:CreateTab(...)`) selalu masuk di tengah
+  4. `Settings` (selalu paling bawah: `Show Stats HUD`, `Lock Floating Button`, `Anti-AFK`, reversible `FPS Boost`)
 - `DiscordUrl` (`string`, opsional) — default `https://discord.gg/qvbU2m8Bvk`
 - `YouTubeUrl` (`string`, opsional) — default `https://youtube.com/@lang-clipper`
 
 Method & properti pada `Window`:
-- `Window:GetTab(name)` — ambil `Elements` dari tab yang sudah ada (termasuk `Community`, `Home`, `Settings`)
-- `Window:Toggle(state?)` — buka/tutup window ke floating icon
+- `Window:GetTab(name)` — ambil `Elements` tab yang sudah ada
+- `Window:Toggle(state?)` — buka/tutup window ke tombol floating `10px`
 - `Window:SetMinimized(state)` — minimize / restore window
 - `Window:SetSidebarCollapsed(bool)` — buka/tutup sidebar
-- `Window:CreateStatsHUD(opts?)` — buat Watermark HUD monokrom `190×48` (`opts.Title`, `opts.Position`)
-- `Window:SetStatsHUDVisible(bool)` — tampilkan/sembunyikan Watermark HUD
-- `Window:EditOpenButton({ Enabled?, Draggable?, Icon?, Position?, Size? })` — atur tombol floating bulat
+- `Window:CreateStatsHUD(opts?)` / `Window:SetStatsHUDVisible(bool)` — kelola Watermark HUD
+- `Window:SetBackgroundImage(source, transparency?)` — ganti/hapus background `Content`
+- `Window:EditOpenButton({ Enabled?, Draggable?, Icon?, Position?, Size? })` — atur tombol floating
 - `Window:Notify(title, text, duration?)` — tampilkan notifikasi
-- `Window:Destroy()` — tutup & bersihkan koneksi
+- `Window:Destroy()` — tutup GUI & disconnect semua listener
 
 ### `Window:CreateTab(name, iconKey)`
-Mengembalikan `Elements` dengan builder:
+Semua kontrol & input konsisten **tinggi `56px`**, `corner(10)`, `CARD_TRANSPARENCY = 0.28`, dan mendukung format tabel `{ Title, Desc, Icon, ... }`:
+- `AddLabel(text)`
 - `AddHeaderCard({ Title, SubTitle, Icon })`
 - `AddSocialCard({ Title, SubTitle, Icon, Link, ButtonText })`
 - `AddProfileCard({ ShowGame? })`
-- `AddStatRow(tiles, height?)` — mengembalikan `{ [i] = { Set(val) } }`
+- `AddStatRow(tiles, height?)`
 - `AddActionRow(actions)`
-- `AddLabel(text)`
-- `AddButton(text, callback)`
 - `AddSettingToggle({ Title, Desc, Icon, Default, Callback, Flag })`
+- `AddButton(titleOrCfg, callback?)`
 - `AddToggle(text, default, callback, flag)`
 - `AddSlider(text, min, max, default, callback, flag)`
-- `AddDropdown(text, options, default, callback, flag)`
-- `AddInput(text, placeholder, callback, flag)`
-- `AddKeybind(text, default, callback, flag)`
-- `AddColorPicker(text, default, callback, flag)`
+- `AddDropdown(titleOrCfg, options?, default?, callback?, flag?)` — inline accordion card
+- `AddInput(titleOrCfg, placeholder?, callback?, flag?)` — text clipping aman (no overflow)
+- `AddKeybind(titleOrCfg, default?, callback?, flag?)`
+- `AddColorPicker(titleOrCfg, default?, callback?, flag?)` — inline accordion card + Touch support
 
 ### Icon Keys (Lucide `ImageLabel`)
 `"community"`, `"users"`, `"home"`, `"player"`, `"visual"`, `"settings"`, `"script"`, `"misc"`, `"combat"`, `"world"`, `"close"`, `"minimize"`, `"search"`, `"collapse"`, `"expand"`, `"down"`, `"check"`, `"copy"`, `"link"`, `"discord"`, `"youtube"`, `"external"`, `"activity"`, `"gauge"`, `"refresh"`, `"server"`, `"wifi"`, `"clock"`, `"lock"`, `"shield"`, `"cpu"`, `"flame"`
