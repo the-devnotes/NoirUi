@@ -1871,7 +1871,7 @@ function NoirUI:CreateTab(name, iconKey)
 			Text = "",
 			BackgroundColor3 = Theme.SurfaceLight,
 			BackgroundTransparency = CARD_TRANSPARENCY,
-			Size = UDim2.new(1, 0, 0, hasDesc and 56 or 44),
+			Size = UDim2.new(1, 0, 0, 56),
 			AutoButtonColor = false,
 			Parent = Page,
 		})
@@ -2046,7 +2046,7 @@ function NoirUI:CreateTab(name, iconKey)
 		callback = callback or function() end
 
 		local Holder = create("Frame", {
-			Size = UDim2.new(1, 0, 0, 44),
+			Size = UDim2.new(1, 0, 0, 56),
 			BackgroundColor3 = Theme.SurfaceLight,
 			BackgroundTransparency = CARD_TRANSPARENCY,
 			Parent = Page,
@@ -2209,7 +2209,7 @@ function NoirUI:CreateTab(name, iconKey)
 		callback = callback or function() end
 
 		local Holder = create("Frame", {
-			Size = UDim2.new(1, 0, 0, 44), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY,
+			Size = UDim2.new(1, 0, 0, 56), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY,
 			ClipsDescendants = false, ZIndex = 5, Parent = Page,
 		})
 		corner(10, Holder)
@@ -2268,7 +2268,7 @@ function NoirUI:CreateTab(name, iconKey)
 		placeholder = placeholder or "..."
 
 		local Holder = create("Frame", {
-			Size = UDim2.new(1, 0, 0, 44), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY, Parent = Page,
+			Size = UDim2.new(1, 0, 0, 56), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY, Parent = Page,
 		})
 		corner(10, Holder)
 		stroke(Holder, Theme.BorderSoft)
@@ -2282,11 +2282,13 @@ function NoirUI:CreateTab(name, iconKey)
 		local Box = create("TextBox", {
 			PlaceholderText = placeholder, Text = "", Font = Theme.Font, TextSize = 12,
 			TextColor3 = Theme.TextPrimary, PlaceholderColor3 = Theme.TextTertiary,
-			BackgroundColor3 = Theme.Track, Position = UDim2.new(0.42, 0, 0.18, 0),
-			Size = UDim2.new(0.55, -10, 0.64, 0), ClearTextOnFocus = false, Parent = Holder,
+			BackgroundColor3 = Theme.Track, AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -14, 0.5, 0),
+			Size = UDim2.new(0.48, 0, 0, 30), ClearTextOnFocus = false, Parent = Holder,
 		})
-		corner(6, Box)
-		padding(Box, 0, 8, 8, 0, 0)
+		corner(7, Box)
+		stroke(Box, Theme.BorderSoft)
+		padding(Box, 0, 10, 10, 0, 0)
 
 		Box.FocusLost:Connect(function(enterPressed)
 			if flag then NoirUI.Flags[flag] = Box.Text end
@@ -2302,7 +2304,7 @@ function NoirUI:CreateTab(name, iconKey)
 		local currentKey = default
 
 		local Holder = create("Frame", {
-			Size = UDim2.new(1, 0, 0, 44), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY, Parent = Page,
+			Size = UDim2.new(1, 0, 0, 56), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY, Parent = Page,
 		})
 		corner(10, Holder)
 		stroke(Holder, Theme.BorderSoft)
@@ -2314,12 +2316,12 @@ function NoirUI:CreateTab(name, iconKey)
 		})
 
 		local KeyBtn = create("TextButton", {
-			Text = currentKey.Name, Font = Theme.FontMedium, TextSize = 12, TextColor3 = Theme.TextSecondary,
+			Text = currentKey.Name, Font = Theme.FontSemibold, TextSize = 12, TextColor3 = Theme.TextPrimary,
 			BackgroundColor3 = Theme.Track, AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(80, 24), Parent = Holder,
+			Position = UDim2.new(1, -14, 0.5, 0), Size = UDim2.fromOffset(88, 28), Parent = Holder,
 		})
-		corner(6, KeyBtn)
-		stroke(KeyBtn, Theme.BorderStrong)
+		corner(7, KeyBtn)
+		stroke(KeyBtn, Theme.BorderSoft)
 
 		local listening = false
 		KeyBtn.Activated:Connect(function() listening = true; KeyBtn.Text = "..." end)
@@ -2344,7 +2346,7 @@ function NoirUI:CreateTab(name, iconKey)
 		callback = callback or function() end
 
 		local Holder = create("Frame", {
-			Size = UDim2.new(1, 0, 0, 44), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY, Parent = Page,
+			Size = UDim2.new(1, 0, 0, 56), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY, Parent = Page,
 		})
 		corner(10, Holder)
 		stroke(Holder, Theme.BorderSoft)
@@ -2357,9 +2359,9 @@ function NoirUI:CreateTab(name, iconKey)
 
 		local Preview = create("TextButton", {
 			Text = "", BackgroundColor3 = default, AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(30, 20), Parent = Holder,
+			Position = UDim2.new(1, -14, 0.5, 0), Size = UDim2.fromOffset(38, 24), Parent = Holder,
 		})
-		corner(6, Preview)
+		corner(7, Preview)
 		stroke(Preview, Theme.BorderStrong)
 
 		local Popup = create("Frame", {
