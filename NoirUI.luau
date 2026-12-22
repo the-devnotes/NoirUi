@@ -487,7 +487,7 @@ function NoirUI:CreateWindow(config)
 		end))
 	end
 
-	if config.ToggleKey then
+	if config.DefaultTabs == false and config.ToggleKey then
 		reg(UserInputService.InputBegan:Connect(function(input, gameProcessed)
 			if not gameProcessed and input.KeyCode == config.ToggleKey then
 				self:Toggle()
@@ -999,10 +999,32 @@ function NoirUI:CreateWindow(config)
 			},
 		})
 
-		Settings:AddLabel("Stats HUD")
+		Settings:AddLabel("Interface")
 		Settings:AddToggle("Show Stats HUD", config.StatsHUD ~= false, function(state)
 			self:SetStatsHUDVisible(state)
 		end, "ShowStatsHUD")
+		Settings:AddToggle("Lock Floating Button", false, function(state)
+			self:EditOpenButton({ Draggable = not state })
+		end, "LockFloatingBtn")
+		Settings:AddToggle("Collapse Sidebar", false, function(state)
+			self:SetSidebarCollapsed(state)
+		end, "CollapseSidebar")
+		Settings:AddKeybind("Toggle UI Key", config.ToggleKey or Enum.KeyCode.RightShift, function()
+			self:Toggle()
+		end, "ToggleUIKey")
+
+		Settings:AddLabel("Utilities")
+		Settings:AddButton("Copy Discord Invite", function()
+			local link = config.DiscordUrl or DEFAULT_DISCORD
+			if copyToClipboard(link) then
+				self:Notify("Clipboard", "Discord invite copied.", 2.5)
+			else
+				self:Notify("Clipboard", "Executor does not support clipboard.", 3)
+			end
+		end)
+		Settings:AddButton("Destroy UI", function()
+			self:Destroy()
+		end)
 	end
 
 	return self
@@ -1882,7 +1904,7 @@ function NoirUI:CreateTab(name, iconKey)
 		local listening = false
 		KeyBtn.Activated:Connect(function() listening = true; KeyBtn.Text = "..." end)
 
-		UserInputService.InputBegan:Connect(function(input, gameProcessed)
+		table.insert(Window._connections, UserInputService.InputBegan:Connect(function(input, gameProcessed)
 			if listening and input.UserInputType == Enum.UserInputType.Keyboard then
 				currentKey = input.KeyCode
 				KeyBtn.Text = currentKey.Name
@@ -1891,7 +1913,7 @@ function NoirUI:CreateTab(name, iconKey)
 			elseif not gameProcessed and input.KeyCode == currentKey then
 				callback()
 			end
-		end)
+		end))
 
 		if flag then NoirUI.Flags[flag] = currentKey end
 		return { Set = function(k) currentKey = k; KeyBtn.Text = k.Name end }

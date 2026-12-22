@@ -35,7 +35,7 @@ Lihat [template_NoirUI.luau](template_NoirUI.luau) untuk contoh lengkap semua ko
 - `SubTitle` (`string`) — default `"v2.0"`
 - `Icon` (`string`) — default logo Clipper Hub (`rbxassetid://102269948329032`)
 - `ToggleKey` (`Enum.KeyCode`, opsional) — shortcut PC buka/tutup window
-- `DefaultTabs` (`boolean`, default `true`) — otomatis membuat tab bawaan dengan urutan terkunci: `Community` (1, header + Discord & YouTube card), `Home` (2, Hero profile + nama game, 2×2 Bento `PLAYERS`/`EXECUTOR`/`SESSION`/`ACCOUNT`, + `Rejoin`/`Server Hop`), tab baru selalu di tengah, dan `Settings` selalu paling bawah
+- `DefaultTabs` (`boolean`, default `true`) — otomatis membuat tab bawaan dengan urutan terkunci: `Community` (1, header + Discord & YouTube card), `Home` (2, Hero profile + nama game, 2×2 Bento `PLAYERS`/`EXECUTOR`/`SESSION`/`ACCOUNT`, + `Rejoin`/`Server Hop`), tab baru selalu di tengah, dan `Settings` selalu paling bawah (`Show Stats HUD`, `Lock Floating Button`, `Collapse Sidebar`, `Toggle UI Key`, `Copy Discord Invite`, `Destroy UI`)
 - `StatsHUD` (`boolean`, default `true`) — menampilkan Watermark HUD monokrom `190×48` dengan ikon `activity` (`discord.gg/LangClipper`, FPS & Ping, drag-only)
 - `DiscordUrl` (`string`, opsional) — default `https://discord.gg/qvbU2m8Bvk`
 - `YouTubeUrl` (`string`, opsional) — default `https://youtube.com/@lang-clipper`
