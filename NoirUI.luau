@@ -49,6 +49,40 @@ local Theme = {
 local DEFAULT_LOGO = "rbxassetid://102269948329032"
 local DEFAULT_DISCORD = "https://discord.gg/qvbU2m8Bvk"
 local DEFAULT_YOUTUBE = "https://youtube.com/@lang-clipper"
+local DEFAULT_BG_URL = "https://raw.githubusercontent.com/the-devnotes/NoirUi/master/bg_v1.jpg"
+local CARD_TRANSPARENCY = 0.28
+
+local function resolveImageAsset(source, imgLabel)
+	if not source or source == "" or source == false then
+		imgLabel.Image = ""
+		imgLabel.Visible = false
+		return
+	end
+	if type(source) == "string" and (source:sub(1, 7) == "http://" or source:sub(1, 8) == "https://") then
+		if getcustomasset and writefile then
+			task.spawn(function()
+				local ok, data = pcall(function()
+					return game:HttpGet(source)
+				end)
+				if ok and type(data) == "string" and #data > 0 then
+					local fname = "noir_bg_cache.jpg"
+					local ext = source:match("%.([%a%d]+)$")
+					if ext then fname = "noir_bg_cache." .. ext:lower() end
+					if pcall(writefile, fname, data) then
+						local assetOk, assetId = pcall(getcustomasset, fname)
+						if assetOk and assetId and imgLabel.Parent then
+							imgLabel.Image = assetId
+							imgLabel.Visible = true
+						end
+					end
+				end
+			end)
+		end
+		return
+	end
+	imgLabel.Image = source
+	imgLabel.Visible = true
+end
 
 local function copyToClipboard(text)
 	local ok = pcall(function()
@@ -626,6 +660,35 @@ function NoirUI:CreateWindow(config)
 		ZIndex = 1,
 		Parent = Body,
 	})
+
+	local bgSource = config.BackgroundImage
+	if bgSource == nil then
+		bgSource = DEFAULT_BG_URL
+	elseif bgSource == false then
+		bgSource = ""
+	end
+
+	local BgImage = create("ImageLabel", {
+		Name = "ContentBackground",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		ScaleType = Enum.ScaleType.Crop,
+		Image = "",
+		ImageTransparency = config.BackgroundImageTransparency or 0.42,
+		Visible = false,
+		ZIndex = 1,
+		Parent = Content,
+	})
+	resolveImageAsset(bgSource, BgImage)
+
+	function self:SetBackgroundImage(source, transparency)
+		if transparency ~= nil then
+			BgImage.ImageTransparency = transparency
+		end
+		resolveImageAsset(source, BgImage)
+	end
+
+	self.BackgroundImage = BgImage
 
 	self.Sidebar = Sidebar
 	self.TabListFrame = TabListFrame
@@ -1338,6 +1401,7 @@ function NoirUI:CreateTab(name, iconKey)
 		local Card = create("Frame", {
 			Size = UDim2.new(1, 0, 0, 64),
 			BackgroundColor3 = Theme.SurfaceLight,
+			BackgroundTransparency = CARD_TRANSPARENCY,
 			Parent = Page,
 		})
 		corner(10, Card)
@@ -1393,6 +1457,7 @@ function NoirUI:CreateTab(name, iconKey)
 		local Card = create("Frame", {
 			Size = UDim2.new(1, 0, 0, 62),
 			BackgroundColor3 = Theme.SurfaceLight,
+			BackgroundTransparency = CARD_TRANSPARENCY,
 			Parent = Page,
 		})
 		corner(10, Card)
@@ -1492,6 +1557,7 @@ function NoirUI:CreateTab(name, iconKey)
 		local Card = create("Frame", {
 			Size = UDim2.new(1, 0, 0, showGame and 106 or 72),
 			BackgroundColor3 = Theme.SurfaceLight,
+			BackgroundTransparency = CARD_TRANSPARENCY,
 			Parent = Page,
 		})
 		corner(10, Card)
@@ -1649,6 +1715,7 @@ function NoirUI:CreateTab(name, iconKey)
 			local Tile = create("Frame", {
 				Size = UDim2.new(1 / count, -gapTotal / count, 1, 0),
 				BackgroundColor3 = Theme.SurfaceLight,
+				BackgroundTransparency = CARD_TRANSPARENCY,
 				LayoutOrder = i,
 				Parent = Row,
 			})
@@ -1788,6 +1855,7 @@ function NoirUI:CreateTab(name, iconKey)
 			TextSize = 13,
 			TextColor3 = Theme.TextPrimary,
 			BackgroundColor3 = Theme.SurfaceLight,
+			BackgroundTransparency = CARD_TRANSPARENCY,
 			Size = UDim2.new(1, 0, 0, 36),
 			AutoButtonColor = false,
 			Parent = Page,
@@ -1817,6 +1885,7 @@ function NoirUI:CreateTab(name, iconKey)
 		local Holder = create("Frame", {
 			Size = UDim2.new(1, 0, 0, 56),
 			BackgroundColor3 = Theme.SurfaceLight,
+			BackgroundTransparency = CARD_TRANSPARENCY,
 			Parent = Page,
 		})
 		corner(10, Holder)
@@ -1906,6 +1975,7 @@ function NoirUI:CreateTab(name, iconKey)
 		local Holder = create("Frame", {
 			Size = UDim2.new(1, 0, 0, 36),
 			BackgroundColor3 = Theme.SurfaceLight,
+			BackgroundTransparency = CARD_TRANSPARENCY,
 			Parent = Page,
 		})
 		corner(8, Holder)
@@ -1971,6 +2041,7 @@ function NoirUI:CreateTab(name, iconKey)
 		local Holder = create("Frame", {
 			Size = UDim2.new(1, 0, 0, 48),
 			BackgroundColor3 = Theme.SurfaceLight,
+			BackgroundTransparency = CARD_TRANSPARENCY,
 			Parent = Page,
 		})
 		corner(8, Holder)
@@ -2055,7 +2126,7 @@ function NoirUI:CreateTab(name, iconKey)
 		callback = callback or function() end
 
 		local Holder = create("Frame", {
-			Size = UDim2.new(1, 0, 0, 36), BackgroundColor3 = Theme.SurfaceLight,
+			Size = UDim2.new(1, 0, 0, 36), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY,
 			ClipsDescendants = false, ZIndex = 5, Parent = Page,
 		})
 		corner(8, Holder)
@@ -2114,7 +2185,7 @@ function NoirUI:CreateTab(name, iconKey)
 		placeholder = placeholder or "..."
 
 		local Holder = create("Frame", {
-			Size = UDim2.new(1, 0, 0, 36), BackgroundColor3 = Theme.SurfaceLight, Parent = Page,
+			Size = UDim2.new(1, 0, 0, 36), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY, Parent = Page,
 		})
 		corner(8, Holder)
 		stroke(Holder, Theme.BorderSoft)
@@ -2148,7 +2219,7 @@ function NoirUI:CreateTab(name, iconKey)
 		local currentKey = default
 
 		local Holder = create("Frame", {
-			Size = UDim2.new(1, 0, 0, 36), BackgroundColor3 = Theme.SurfaceLight, Parent = Page,
+			Size = UDim2.new(1, 0, 0, 36), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY, Parent = Page,
 		})
 		corner(8, Holder)
 		stroke(Holder, Theme.BorderSoft)
@@ -2190,7 +2261,7 @@ function NoirUI:CreateTab(name, iconKey)
 		callback = callback or function() end
 
 		local Holder = create("Frame", {
-			Size = UDim2.new(1, 0, 0, 36), BackgroundColor3 = Theme.SurfaceLight, Parent = Page,
+			Size = UDim2.new(1, 0, 0, 36), BackgroundColor3 = Theme.SurfaceLight, BackgroundTransparency = CARD_TRANSPARENCY, Parent = Page,
 		})
 		corner(8, Holder)
 		stroke(Holder, Theme.BorderSoft)

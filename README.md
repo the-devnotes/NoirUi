@@ -37,6 +37,8 @@ Lihat [template_NoirUI.luau](template_NoirUI.luau) untuk contoh lengkap semua ko
 - `ToggleKey` (`Enum.KeyCode`, opsional) — shortcut PC buka/tutup window
 - `DefaultTabs` (`boolean`, default `true`) — otomatis membuat tab bawaan dengan urutan terkunci: `Community` (1, header + Discord & YouTube card), `Home` (2, Hero profile + nama game, 2×2 Bento `PLAYERS`/`EXECUTOR`/`SESSION`/`ACCOUNT`, + `Rejoin`/`Server Hop`), tab baru selalu di tengah, dan `Settings` selalu paling bawah (`Show Stats HUD`, `Lock Floating Button`, `Anti-AFK`, `FPS Boost`)
 - `StatsHUD` (`boolean`, default `true`) — menampilkan Watermark HUD monokrom `190×48` dengan ikon `activity` (`discord.gg/LangClipper`, FPS & Ping, drag-only)
+- `BackgroundImage` (`string|false`, opsional) — default `bg_v1.jpg` dari repo via `getcustomasset` (hanya di area konten, **sidebar & topbar tetap bersih**); isi `false` atau `""` untuk mematikan
+- `BackgroundImageTransparency` (`number`, default `0.42`)
 - `DiscordUrl` (`string`, opsional) — default `https://discord.gg/qvbU2m8Bvk`
 - `YouTubeUrl` (`string`, opsional) — default `https://youtube.com/@lang-clipper`
 
