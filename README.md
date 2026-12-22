@@ -55,5 +55,5 @@ Mengembalikan `Elements` dengan builder:
 - `AddKeybind(text, default, callback, flag)`
 - `AddColorPicker(text, default, callback, flag)`
 
-### Icon Keys
-`"home"`, `"player"`, `"visual"`, `"settings"`, `"script"`, `"misc"`, `"combat"`, `"world"`, `"close"`, `"minimize"`, `"search"`, `"collapse"`, `"expand"`, `"check"`
+### Icon Keys (Lucide `ImageLabel`)
+`"home"`, `"player"`, `"visual"`, `"settings"`, `"script"`, `"misc"`, `"combat"`, `"world"`, `"close"`, `"minimize"`, `"search"`, `"collapse"`, `"expand"`, `"down"`, `"check"`

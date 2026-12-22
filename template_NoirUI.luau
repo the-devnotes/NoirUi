@@ -3,7 +3,6 @@ local NoirUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/the-de
 local Window = NoirUI:CreateWindow({
 	Title = "Clipper Hub",
 	SubTitle = "v2.0",
-	ToggleKey = Enum.KeyCode.RightShift,
 })
 
 local Home = Window:CreateTab("Home", "home")
