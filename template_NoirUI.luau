@@ -1,120 +1,53 @@
---[[
-	TEMPLATE SIAP PAKAI — NoirUI
-	================================================================
-	Copy-paste file ini, ganti URL loadstring, lalu edit bagian
-	"ISI SCRIPT KAMU DI SINI" sesuai kebutuhan.
-
-	Supaya Icon di bawah betulan tampil, HANYA pakai key yang ada di
-	daftar ini (sudah dijamin ada, lihat NoirUI_v3.luau -> Icons/Glyphs):
-
-		Asset Roblox asli (ImageLabel):
-			"home", "settings", "play", "close", "minus",
-			"chevronDown", "search", "chat", "backpack",
-			"report", "friends", "leaderboard"
-
-		Glyph unicode (selalu tampil, fallback aman):
-			"activity", "gauge", "wifi", "bolt", "shield", "info", "dot"
-]]
-
--- ============================================================
--- 1. LOAD LIBRARY
--- ============================================================
 local NoirUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/the-devnotes/NoirUi/master/NoirUI.luau"))()
 
--- ============================================================
--- 2. SPLASH SCREEN (opsional, tampil dulu sebelum window utama)
--- ============================================================
-NoirUI:Splash({
+local Window = NoirUI:CreateWindow({
 	Title = "Clipper Hub",
-	SubTitle = "Memuat script...",
-	Duration = 1.2,
-	OnComplete = function()
-		local Window = NoirUI:CreateWindow({
-			Title = "Clipper Hub",
-			SubTitle = "Noir Theme",
-			Icon = "rbxassetid://102269948329032",
-			ToggleKey = Enum.KeyCode.RightShift,
-		})
-
-		Window:EditOpenButton({
-			Icon = "rbxassetid://102269948329032",
-			CornerRadius = UDim.new(1, 0),
-			Draggable = true,
-		})
-
-		-- ========================================================
-		-- 3. TAB + SECTION
-		-- ========================================================
-		local MainTab = Window:CreateTab({ Name = "Main", Icon = "home" })
-		local SettingsTab = Window:CreateTab({ Name = "Settings", Icon = "settings" })
-
-		local ActionSection = MainTab:AddSection("Aksi Utama")
-		local InfoSection = MainTab:AddSection("Informasi")
-
-		-- ---------------- ISI SCRIPT KAMU DI SINI ----------------
-
-		ActionSection:AddButton({
-			Title = "Jalankan Script",
-			Icon = "play",
-			Callback = function()
-				NoirUI:Notify({
-					Title = "Berhasil",
-					Content = "Script sudah dijalankan.",
-					Icon = "bolt",
-					Duration = 3,
-				})
-			end,
-		})
-
-		ActionSection:AddToggle({
-			Title = "Auto Farm",
-			Icon = "bolt",
-			Default = false,
-			Callback = function(state)
-				print("Auto Farm:", state)
-			end,
-		})
-
-		ActionSection:AddSlider({
-			Title = "Kecepatan",
-			Min = 1,
-			Max = 100,
-			Default = 20,
-			Callback = function(value)
-				print("Kecepatan:", value)
-			end,
-		})
-
-		ActionSection:AddDropdown({
-			Title = "Mode",
-			Items = { "Easy", "Normal", "Hard" },
-			Default = "Normal",
-			Callback = function(value)
-				print("Mode dipilih:", value)
-			end,
-		})
-
-		InfoSection:AddLabel("Dibuat dengan NoirUI — tema hitam-putih minimal.")
-
-		local SettingsSection = SettingsTab:AddSection("Preferensi")
-		SettingsSection:AddToggle({
-			Title = "Tampilkan Activity Monitor",
-			Default = true,
-			Callback = function(state)
-				if state then
-					_G.NoirActivityMonitor = NoirUI:CreateActivityMonitor()
-				elseif _G.NoirActivityMonitor then
-					_G.NoirActivityMonitor.Destroy()
-					_G.NoirActivityMonitor = nil
-				end
-			end,
-		})
-
-		-- ---------------- AKHIR BAGIAN SCRIPT KAMU ----------------
-
-		-- ========================================================
-		-- 4. ACTIVITY MONITOR (floating, FPS + Ping) — opsional default ON
-		-- ========================================================
-		_G.NoirActivityMonitor = NoirUI:CreateActivityMonitor()
-	end,
+	SubTitle = "v2.0",
+	ToggleKey = Enum.KeyCode.RightShift,
 })
+
+local Home = Window:CreateTab("Home", "home")
+Home:AddLabel("Welcome")
+Home:AddButton("Say Hello", function()
+	Window:Notify("Hai!", "Button berhasil ditekan.", 3)
+end)
+
+local PlayerTab = Window:CreateTab("Player", "player")
+PlayerTab:AddLabel("Movement")
+PlayerTab:AddSlider("WalkSpeed", 16, 200, 16, function(value)
+	local char = game.Players.LocalPlayer.Character
+	if char and char:FindFirstChild("Humanoid") then
+		char.Humanoid.WalkSpeed = value
+	end
+end, "WalkSpeedFlag")
+
+PlayerTab:AddToggle("Infinite Jump", false, function(state)
+	print("Infinite Jump:", state)
+end, "InfJumpFlag")
+
+local Visual = Window:CreateTab("Visual", "visual")
+Visual:AddLabel("ESP")
+Visual:AddColorPicker("ESP Color", Color3.fromRGB(255, 255, 255), function(color)
+	print("ESP Color:", color)
+end, "ESPColorFlag")
+
+Visual:AddDropdown("ESP Mode", { "Box", "Highlight", "Skeleton" }, "Box", function(selected)
+	print("ESP Mode:", selected)
+end, "ESPModeFlag")
+
+local Misc = Window:CreateTab("Misc", "misc")
+Misc:AddInput("Custom Command", "Ketik sesuatu...", function(text, enterPressed)
+	print("Input:", text, enterPressed)
+end, "CustomCmdFlag")
+
+Misc:AddKeybind("Toggle Hub", Enum.KeyCode.RightShift, function()
+	Window:Toggle()
+end, "ToggleKeyFlag")
+
+local Settings = Window:CreateTab("Settings", "settings")
+Settings:AddLabel("Config")
+Settings:AddButton("Print All Flags", function()
+	for k, v in pairs(NoirUI.Flags) do
+		print(k, "=", v)
+	end
+end)
