@@ -64,7 +64,7 @@ Membuat window utama (responsif mobile/desktop, draggable, sidebar buka/tutup te
 - `Icon` (`string`, opsional — default logo Clipper Hub `rbxassetid://102269948329032`)
 - `Size` (`UDim2`, opsional — otomatis responsif jika tidak diisi)
 - `SidebarOpen` (`boolean`, default `true` — state awal sidebar)
-- `BackgroundImage` (`string`, opsional — `rbxassetid://...`, hanya mengisi area konten/section, **sidebar tidak ikut terkena gambar**)
+- `BackgroundImage` (`string|false`, opsional — default `bg_v1.jpg` dari repo via `getcustomasset`, mendukung `rbxassetid://...` atau URL `http(s)://...`; isi `false` atau `""` untuk mematikan. Hanya mengisi area konten/section, **sidebar tidak ikut terkena gambar**)
 - `BackgroundImageTransparency` (`number`, default `0.72`)
 - `ToggleKey` (`Enum.KeyCode`, opsional — shortcut PC untuk buka/tutup window, mis. `Enum.KeyCode.RightShift`)
 

@@ -617,6 +617,41 @@ end
 -- ================================================================
 -- WINDOW
 -- ================================================================
+local DEFAULT_BG_URL = "https://raw.githubusercontent.com/the-devnotes/NoirUi/master/bg_v1.jpg"
+
+local function resolveImageAsset(source, imgLabel)
+	if not source or source == "" then
+		imgLabel.Image = ""
+		imgLabel.Visible = false
+		return
+	end
+	if source:sub(1, 7) == "http://" or source:sub(1, 8) == "https://" then
+		if getcustomasset and writefile then
+			task.spawn(function()
+				local ok, data = pcall(function()
+					return game:HttpGet(source)
+				end)
+				if ok and type(data) == "string" and #data > 0 then
+					local fname = "noir_bg_cache.jpg"
+					local ext = source:match("%.([%a%d]+)$")
+					if ext then fname = "noir_bg_cache." .. ext:lower() end
+					local wrote = pcall(writefile, fname, data)
+					if wrote then
+						local assetOk, assetId = pcall(getcustomasset, fname)
+						if assetOk and assetId and imgLabel.Parent then
+							imgLabel.Image = assetId
+							imgLabel.Visible = true
+						end
+					end
+				end
+			end)
+		end
+		return
+	end
+	imgLabel.Image = source
+	imgLabel.Visible = true
+end
+
 local function getResponsiveWindowSize()
 	local cam = workspace.CurrentCamera
 	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
@@ -805,17 +840,25 @@ function NoirUI:CreateWindow(opts)
 		Parent = main,
 	})
 
+	local bgSource = opts.BackgroundImage
+	if bgSource == nil then
+		bgSource = DEFAULT_BG_URL
+	elseif bgSource == false then
+		bgSource = ""
+	end
+
 	local bgImage = new("ImageLabel", {
 		Name = "BodyBackground",
 		BackgroundTransparency = 1,
 		Size = UDim2.fromScale(1, 1),
 		ScaleType = Enum.ScaleType.Crop,
-		Image = opts.BackgroundImage or "",
+		Image = "",
 		ImageTransparency = opts.BackgroundImageTransparency or 0.72,
-		Visible = opts.BackgroundImage ~= nil and opts.BackgroundImage ~= "",
+		Visible = false,
 		ZIndex = 1,
 		Parent = body,
 	})
+	resolveImageAsset(bgSource, bgImage)
 
 	local sidebarOpen = opts.SidebarOpen ~= false
 	local function applyLayout(animate)
@@ -870,10 +913,11 @@ function NoirUI:CreateWindow(opts)
 	end
 
 	function window:SetBackgroundImage(assetId, transparency)
-		if assetId and assetId ~= "" then
-			bgImage.Image = assetId
-			bgImage.ImageTransparency = transparency or bgImage.ImageTransparency
-			bgImage.Visible = true
+		if transparency ~= nil then
+			bgImage.ImageTransparency = transparency
+		end
+		if assetId and assetId ~= "" and assetId ~= false then
+			resolveImageAsset(assetId, bgImage)
 		else
 			bgImage.Image = ""
 			bgImage.Visible = false
