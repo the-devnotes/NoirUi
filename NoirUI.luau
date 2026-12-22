@@ -40,6 +40,23 @@ local Theme = {
 }
 
 local DEFAULT_LOGO = "rbxassetid://102269948329032"
+local DEFAULT_DISCORD = "https://discord.gg/qvbU2m8Bvk"
+local DEFAULT_YOUTUBE = "https://youtube.com/@lang-clipper"
+
+local function copyToClipboard(text)
+	local ok = pcall(function()
+		if setclipboard then
+			setclipboard(text)
+		elseif toclipboard then
+			toclipboard(text)
+		elseif writeclipboard then
+			writeclipboard(text)
+		else
+			error("clipboard unavailable")
+		end
+	end)
+	return ok
+end
 
 local function getDeviceScale()
 	local camera = workspace.CurrentCamera
@@ -115,8 +132,13 @@ local Icons = {
 	search   = "rbxassetid://10734943674",
 	collapse = "rbxassetid://10709791281",
 	expand   = "rbxassetid://10709791437",
-	down     = "rbxassetid://10709790948",
-	check    = "rbxassetid://10709790644",
+	down      = "rbxassetid://10709790948",
+	check     = "rbxassetid://10709790644",
+	copy      = "rbxassetid://10709812159",
+	link      = "rbxassetid://10723426722",
+	discord   = "rbxassetid://10734888228",
+	youtube   = "rbxassetid://10734923549",
+	external  = "rbxassetid://10723346684",
 }
 
 local function makeIcon(parent, iconKey, sizePx, color, pos, anchor, zIndex)
@@ -671,9 +693,30 @@ function NoirUI:CreateWindow(config)
 	tween(Main, { BackgroundTransparency = 0 }, 0.25):Play()
 
 	if config.DefaultTabs ~= false then
-		self:CreateTab("Community", "community")
+		local Community = self:CreateTab("Community", "community")
 		self:CreateTab("Home", "home")
 		self:CreateTab("Settings", "settings")
+
+		Community:AddHeaderCard({
+			Title = WindowTitle,
+			SubTitle = "Official community & updates — " .. SubTitle,
+			Icon = WindowIcon,
+		})
+		Community:AddLabel("Links")
+		Community:AddSocialCard({
+			Title = "Discord",
+			SubTitle = "Join for updates, scripts & support",
+			Icon = "discord",
+			Link = config.DiscordUrl or DEFAULT_DISCORD,
+			ButtonText = "Copy Invite",
+		})
+		Community:AddSocialCard({
+			Title = "YouTube",
+			SubTitle = "Showcases & tutorials (@lang-clipper)",
+			Icon = "youtube",
+			Link = config.YouTubeUrl or DEFAULT_YOUTUBE,
+			ButtonText = "Copy Link",
+		})
 	end
 
 	return self
@@ -805,6 +848,159 @@ function NoirUI:CreateTab(name, iconKey)
 	if #self.Tabs == 1 then selectTab() end
 
 	local Elements = {}
+
+	function Elements:AddHeaderCard(opts)
+		opts = opts or {}
+		local Card = create("Frame", {
+			Size = UDim2.new(1, 0, 0, 64),
+			BackgroundColor3 = Theme.SurfaceLight,
+			Parent = Page,
+		})
+		corner(10, Card)
+		stroke(Card, Theme.BorderStrong)
+
+		local Logo = create("ImageLabel", {
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = UDim2.new(0, 14, 0.5, 0),
+			Size = UDim2.fromOffset(38, 38),
+			Image = opts.Icon or DEFAULT_LOGO,
+			ScaleType = Enum.ScaleType.Fit,
+			Parent = Card,
+		})
+		corner(8, Logo)
+
+		create("TextLabel", {
+			Text = opts.Title or "NoirUI",
+			Font = Theme.FontBold,
+			TextSize = 15,
+			TextColor3 = Theme.TextPrimary,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0, 64, 0, 14),
+			Size = UDim2.new(1, -78, 0, 18),
+			Parent = Card,
+		})
+
+		create("TextLabel", {
+			Text = opts.SubTitle or "",
+			Font = Theme.Font,
+			TextSize = 12,
+			TextColor3 = Theme.TextSecondary,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0, 64, 0, 34),
+			Size = UDim2.new(1, -78, 0, 16),
+			Parent = Card,
+		})
+
+		return Card
+	end
+
+	function Elements:AddSocialCard(opts)
+		opts = opts or {}
+		local title = opts.Title or "Link"
+		local subtitle = opts.SubTitle or ""
+		local link = opts.Link or ""
+		local btnText = opts.ButtonText or "Copy"
+
+		local Card = create("Frame", {
+			Size = UDim2.new(1, 0, 0, 62),
+			BackgroundColor3 = Theme.SurfaceLight,
+			Parent = Page,
+		})
+		corner(10, Card)
+		stroke(Card, Theme.BorderSoft)
+
+		local IconBox = create("Frame", {
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = UDim2.new(0, 12, 0.5, 0),
+			Size = UDim2.fromOffset(38, 38),
+			BackgroundColor3 = Theme.SurfaceHover,
+			Parent = Card,
+		})
+		corner(8, IconBox)
+		stroke(IconBox, Theme.BorderSoft)
+		makeIcon(IconBox, opts.Icon or "link", 18, Theme.TextPrimary, UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5), 3)
+
+		create("TextLabel", {
+			Text = title,
+			Font = Theme.FontSemibold,
+			TextSize = 13,
+			TextColor3 = Theme.TextPrimary,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0, 60, 0, 13),
+			Size = UDim2.new(1, -172, 0, 18),
+			Parent = Card,
+		})
+
+		create("TextLabel", {
+			Text = subtitle,
+			Font = Theme.Font,
+			TextSize = 11,
+			TextColor3 = Theme.TextSecondary,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0, 60, 0, 32),
+			Size = UDim2.new(1, -172, 0, 16),
+			Parent = Card,
+		})
+
+		local ActionBtn = create("TextButton", {
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -12, 0.5, 0),
+			Size = UDim2.fromOffset(96, 30),
+			BackgroundColor3 = Theme.Accent,
+			Text = "",
+			AutoButtonColor = false,
+			Parent = Card,
+		})
+		corner(7, ActionBtn)
+
+		local BtnIcon = makeIcon(ActionBtn, "copy", 13, Theme.Background, UDim2.new(0, 10, 0.5, 0), Vector2.new(0, 0.5), 3)
+		local BtnLbl = create("TextLabel", {
+			Text = btnText,
+			Font = Theme.FontSemibold,
+			TextSize = 11,
+			TextColor3 = Theme.Background,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0, 22, 0, 0),
+			Size = UDim2.new(1, -26, 1, 0),
+			ZIndex = 3,
+			Parent = ActionBtn,
+		})
+
+		ActionBtn.MouseEnter:Connect(function()
+			tween(ActionBtn, { BackgroundColor3 = Theme.AccentMuted }, 0.12):Play()
+		end)
+		ActionBtn.MouseLeave:Connect(function()
+			tween(ActionBtn, { BackgroundColor3 = Theme.Accent }, 0.12):Play()
+		end)
+		ActionBtn.Activated:Connect(function()
+			local copied = copyToClipboard(link)
+			if copied then
+				BtnLbl.Text = "Copied"
+				BtnIcon.Image = Icons.check
+				self:Notify("Clipboard", title .. " link copied.", 2.5)
+				task.delay(1.2, function()
+					if BtnLbl.Parent then
+						BtnLbl.Text = btnText
+						BtnIcon.Image = Icons.copy
+					end
+				end)
+			else
+				self:Notify("Clipboard", "Executor does not support clipboard.", 3)
+			end
+		end)
+
+		return Card
+	end
 
 	function Elements:AddLabel(text)
 		return create("TextLabel", {
