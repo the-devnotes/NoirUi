@@ -58,10 +58,24 @@ Menampilkan splash screen sebelum window utama dibuat.
 - `OnComplete` (`function`) — callback setelah splash selesai
 
 ### `NoirUI:CreateWindow(opts)`
-Membuat window utama (draggable, tombol minimize & close).
+Membuat window utama (draggable, tombol minimize ke floating icon & tombol close).
 - `Title` (`string`)
 - `SubTitle` (`string`, opsional)
-- `Icon` (`string`, opsional)
+- `Icon` (`string`, opsional — dipakai juga sebagai ikon default tombol floating)
+- `ToggleKey` (`Enum.KeyCode`, opsional — shortcut PC untuk buka/tutup window, mis. `Enum.KeyCode.RightShift`)
+
+Method & properti tambahan pada `Window`:
+- `Window:SetVisible(bool)` — tampilkan / sembunyikan window utama
+- `Window:Toggle()` — toggle buka/tutup window utama
+- `Window:EditOpenButton(opts)` — kustomisasi tombol floating icon-only (`44×44`, drag-vs-tap threshold `10px`):
+  - `Icon` (`string`)
+  - `Size` (`UDim2`)
+  - `Position` (`UDim2`)
+  - `CornerRadius` (`UDim`)
+  - `StrokeThickness` (`number`)
+  - `Draggable` (`boolean`)
+  - `Enabled` (`boolean`)
+- `Window.OpenButton` — referensi `TextButton` floating
 
 ### `Window:CreateTab(opts)`
 Membuat tab baru di sidebar.
