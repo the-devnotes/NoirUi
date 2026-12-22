@@ -1,6 +1,10 @@
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local Stats = game:GetService("Stats")
+local TeleportService = game:GetService("TeleportService")
+local HttpService = game:GetService("HttpService")
 
 local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
@@ -139,6 +143,11 @@ local Icons = {
 	discord   = "rbxassetid://10734888228",
 	youtube   = "rbxassetid://10734923549",
 	external  = "rbxassetid://10723346684",
+	activity  = "rbxassetid://10709752035",
+	gauge     = "rbxassetid://10723395708",
+	refresh   = "rbxassetid://10734933222",
+	server    = "rbxassetid://10734949856",
+	wifi      = "rbxassetid://10747382504",
 }
 
 local function makeIcon(parent, iconKey, sizePx, color, pos, anchor, zIndex)
@@ -695,7 +704,7 @@ function NoirUI:CreateWindow(config)
 
 	if config.DefaultTabs ~= false then
 		local Community = self:CreateTab("Community", "community")
-		self:CreateTab("Home", "home")
+		local Home = self:CreateTab("Home", "home")
 		self:CreateTab("Settings", "settings")
 
 		Community:AddHeaderCard({
@@ -717,6 +726,79 @@ function NoirUI:CreateWindow(config)
 			Icon = "youtube",
 			Link = config.YouTubeUrl or DEFAULT_YOUTUBE,
 			ButtonText = "Copy Link",
+		})
+
+		Home:AddProfileCard()
+		Home:AddLabel("Server Stats")
+		local statHandles = Home:AddStatRow({
+			{ Title = "PING", Value = "— ms", Icon = "wifi" },
+			{ Title = "FPS", Value = "—", Icon = "gauge" },
+			{ Title = "PLAYERS", Value = "—", Icon = "users" },
+		})
+
+		local frameCount = 0
+		local lastUpdate = os.clock()
+		reg(RunService.RenderStepped:Connect(function()
+			frameCount = frameCount + 1
+			local now = os.clock()
+			local elapsed = now - lastUpdate
+			if elapsed >= 0.5 then
+				local fps = math.floor(frameCount / elapsed + 0.5)
+				frameCount = 0
+				lastUpdate = now
+				local pingText = "— ms"
+				local ok, pingVal = pcall(function()
+					return Stats.Network.ServerStatsItem["Data Ping"]:GetValue()
+				end)
+				if ok and type(pingVal) == "number" then
+					pingText = math.floor(pingVal + 0.5) .. " ms"
+				end
+				statHandles[1].Set(pingText)
+				statHandles[2].Set(tostring(fps))
+				statHandles[3].Set(#Players:GetPlayers() .. "/" .. Players.MaxPlayers)
+			end
+		end))
+
+		Home:AddLabel("Quick Actions")
+		Home:AddActionRow({
+			{
+				Title = "Rejoin",
+				Icon = "refresh",
+				Callback = function()
+					local ok = pcall(function()
+						TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, LocalPlayer)
+					end)
+					if not ok then
+						self:Notify("Rejoin", "Failed to rejoin server.", 3)
+					end
+				end,
+			},
+			{
+				Title = "Server Hop",
+				Icon = "server",
+				Callback = function()
+					self:Notify("Server Hop", "Searching for an open server...", 2.5)
+					task.spawn(function()
+						local ok, err = pcall(function()
+							local url = "https://games.roblox.com/v1/games/"
+								.. tostring(game.PlaceId)
+								.. "/servers/Public?sortOrder=Asc&limit=50"
+							local raw = game:HttpGet(url)
+							local decoded = HttpService:JSONDecode(raw)
+							for _, srv in ipairs(decoded.data or {}) do
+								if srv.id ~= game.JobId and srv.playing < srv.maxPlayers then
+									TeleportService:TeleportToPlaceInstance(game.PlaceId, srv.id, LocalPlayer)
+									return
+								end
+							end
+							error("no server found")
+						end)
+						if not ok then
+							self:Notify("Server Hop", "Error: " .. tostring(err), 3)
+						end
+					end)
+				end,
+			},
 		})
 	end
 
@@ -1002,6 +1084,238 @@ function NoirUI:CreateTab(name, iconKey)
 		end)
 
 		return Card
+	end
+
+	function Elements:AddProfileCard()
+		local Card = create("Frame", {
+			Size = UDim2.new(1, 0, 0, 68),
+			BackgroundColor3 = Theme.SurfaceLight,
+			Parent = Page,
+		})
+		corner(10, Card)
+		stroke(Card, Theme.BorderStrong)
+
+		local Avatar = create("ImageLabel", {
+			BackgroundColor3 = Theme.SurfaceHover,
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = UDim2.new(0, 12, 0.5, 0),
+			Size = UDim2.fromOffset(44, 44),
+			ScaleType = Enum.ScaleType.Crop,
+			Parent = Card,
+		})
+		corner(10, Avatar)
+		stroke(Avatar, Theme.BorderSoft)
+
+		task.spawn(function()
+			local ok, thumb = pcall(function()
+				return Players:GetUserThumbnailAsync(
+					LocalPlayer.UserId,
+					Enum.ThumbnailType.HeadShot,
+					Enum.ThumbnailSize.Size100x100
+				)
+			end)
+			if ok and thumb and Avatar.Parent then
+				Avatar.Image = thumb
+			end
+		end)
+
+		create("TextLabel", {
+			Text = LocalPlayer.DisplayName,
+			Font = Theme.FontBold,
+			TextSize = 14,
+			TextColor3 = Theme.TextPrimary,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0, 66, 0, 15),
+			Size = UDim2.new(1, -150, 0, 18),
+			Parent = Card,
+		})
+
+		create("TextLabel", {
+			Text = "@" .. LocalPlayer.Name,
+			Font = Theme.Font,
+			TextSize = 12,
+			TextColor3 = Theme.TextSecondary,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0, 66, 0, 35),
+			Size = UDim2.new(1, -150, 0, 16),
+			Parent = Card,
+		})
+
+		local Badge = create("Frame", {
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -12, 0.5, 0),
+			Size = UDim2.fromOffset(66, 24),
+			BackgroundColor3 = Theme.SurfaceHover,
+			Parent = Card,
+		})
+		corner(6, Badge)
+		stroke(Badge, Theme.BorderSoft)
+
+		local Dot = create("Frame", {
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = UDim2.new(0, 10, 0.5, 0),
+			Size = UDim2.fromOffset(6, 6),
+			BackgroundColor3 = Theme.Success,
+			Parent = Badge,
+		})
+		corner(3, Dot)
+
+		create("TextLabel", {
+			Text = "Active",
+			Font = Theme.FontSemibold,
+			TextSize = 11,
+			TextColor3 = Theme.TextPrimary,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0, 22, 0, 0),
+			Size = UDim2.new(1, -26, 1, 0),
+			Parent = Badge,
+		})
+
+		return Card
+	end
+
+	function Elements:AddStatRow(tiles, height)
+		tiles = tiles or {}
+		local count = math.max(#tiles, 1)
+		local Row = create("Frame", {
+			Size = UDim2.new(1, 0, 0, height or 68),
+			BackgroundTransparency = 1,
+			Parent = Page,
+		})
+		create("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			Padding = UDim.new(0, 8),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Parent = Row,
+		})
+
+		local handles = {}
+		local gapTotal = (count - 1) * 8
+		for i, info in ipairs(tiles) do
+			local Tile = create("Frame", {
+				Size = UDim2.new(1 / count, -gapTotal / count, 1, 0),
+				BackgroundColor3 = Theme.SurfaceLight,
+				LayoutOrder = i,
+				Parent = Row,
+			})
+			corner(10, Tile)
+			stroke(Tile, Theme.BorderSoft)
+
+			makeIcon(Tile, info.Icon or "activity", 13, Theme.TextTertiary, UDim2.new(0, 12, 0, 18), Vector2.new(0, 0.5), 3)
+
+			create("TextLabel", {
+				Text = info.Title or "",
+				Font = Theme.FontSemibold,
+				TextSize = 10,
+				TextColor3 = Theme.TextTertiary,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				BackgroundTransparency = 1,
+				Position = UDim2.new(0, 30, 0, 10),
+				Size = UDim2.new(1, -38, 0, 16),
+				Parent = Tile,
+			})
+
+			local ValLabel = create("TextLabel", {
+				Text = info.Value or "—",
+				Font = Theme.FontBold,
+				TextSize = 16,
+				TextColor3 = Theme.TextPrimary,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				BackgroundTransparency = 1,
+				Position = UDim2.new(0, 12, 0, 32),
+				Size = UDim2.new(1, -24, 0, 22),
+				Parent = Tile,
+			})
+
+			handles[i] = {
+				Set = function(v)
+					if ValLabel.Parent then
+						ValLabel.Text = tostring(v)
+					end
+				end,
+			}
+		end
+
+		return handles
+	end
+
+	function Elements:AddActionRow(actions)
+		actions = actions or {}
+		local count = math.max(#actions, 1)
+		local Row = create("Frame", {
+			Size = UDim2.new(1, 0, 0, 38),
+			BackgroundTransparency = 1,
+			Parent = Page,
+		})
+		create("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			Padding = UDim.new(0, 8),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Parent = Row,
+		})
+
+		local gapTotal = (count - 1) * 8
+		for i, info in ipairs(actions) do
+			local Btn = create("TextButton", {
+				Size = UDim2.new(1 / count, -gapTotal / count, 1, 0),
+				BackgroundColor3 = Theme.SurfaceLight,
+				Text = "",
+				AutoButtonColor = false,
+				LayoutOrder = i,
+				Parent = Row,
+			})
+			corner(8, Btn)
+			stroke(Btn, Theme.BorderSoft)
+
+			local Holder = create("Frame", {
+				BackgroundTransparency = 1,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.new(1, -16, 1, 0),
+				Parent = Btn,
+			})
+			create("UIListLayout", {
+				FillDirection = Enum.FillDirection.Horizontal,
+				HorizontalAlignment = Enum.HorizontalAlignment.Center,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				Padding = UDim.new(0, 6),
+				Parent = Holder,
+			})
+			local Ic = makeIcon(Holder, info.Icon or "refresh", 14, Theme.TextPrimary, UDim2.new(0, 0, 0, 0), Vector2.new(0, 0), 3)
+			Ic.LayoutOrder = 1
+			create("TextLabel", {
+				Text = info.Title or "Action",
+				Font = Theme.FontSemibold,
+				TextSize = 12,
+				TextColor3 = Theme.TextPrimary,
+				BackgroundTransparency = 1,
+				AutomaticSize = Enum.AutomaticSize.X,
+				Size = UDim2.new(0, 0, 1, 0),
+				LayoutOrder = 2,
+				Parent = Holder,
+			})
+
+			Btn.MouseEnter:Connect(function()
+				tween(Btn, { BackgroundColor3 = Theme.SurfaceHover }, 0.12):Play()
+			end)
+			Btn.MouseLeave:Connect(function()
+				tween(Btn, { BackgroundColor3 = Theme.SurfaceLight }, 0.12):Play()
+			end)
+			Btn.Activated:Connect(function()
+				if info.Callback then
+					info.Callback()
+				end
+			end)
+		end
+
+		return Row
 	end
 
 	function Elements:AddLabel(text)
