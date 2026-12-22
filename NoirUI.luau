@@ -532,7 +532,7 @@ function NoirUI:CreateWindow(config)
 
 	local CollapseIcon = makeIcon(CollapseBtn, "collapse", 14, Theme.TextSecondary, UDim2.new(0, 8, 0.5, 0), Vector2.new(0, 0.5), 4)
 	local CollapseLabel = create("TextLabel", {
-		Text = "Collapse",
+		Text = "Sidebar",
 		Font = Theme.FontMedium,
 		TextSize = 11,
 		TextColor3 = Theme.TextSecondary,
