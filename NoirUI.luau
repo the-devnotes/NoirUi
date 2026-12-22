@@ -216,6 +216,14 @@ local Icons = {
 	shield    = "rbxassetid://10734951847",
 	cpu       = "rbxassetid://10709813383",
 	flame     = "rbxassetid://10723376114",
+	egg       = "rbxassetid://10723345518",
+	gift      = "rbxassetid://10723396402",
+	save      = "rbxassetid://10734941499",
+	folder    = "rbxassetid://10723386277",
+	rotate    = "rbxassetid://10734940376",
+	package   = "rbxassetid://10734909540",
+	star      = "rbxassetid://10734966248",
+	trophy    = "rbxassetid://10747363809",
 }
 
 local function makeIcon(parent, iconKey, sizePx, color, pos, anchor, zIndex)

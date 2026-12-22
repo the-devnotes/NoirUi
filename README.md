@@ -98,4 +98,4 @@ Semua kontrol & input konsisten **tinggi `56px`**, `corner(10)`, `CARD_TRANSPARE
 - `AddColorPicker(titleOrCfg, default?, callback?, flag?)` — inline accordion card + Touch support
 
 ### Icon Keys (Lucide `ImageLabel`)
-`"community"`, `"users"`, `"home"`, `"player"`, `"visual"`, `"settings"`, `"script"`, `"misc"`, `"combat"`, `"world"`, `"close"`, `"minimize"`, `"search"`, `"collapse"`, `"expand"`, `"down"`, `"check"`, `"copy"`, `"link"`, `"discord"`, `"youtube"`, `"external"`, `"activity"`, `"gauge"`, `"refresh"`, `"server"`, `"wifi"`, `"clock"`, `"lock"`, `"shield"`, `"cpu"`, `"flame"`
+`"community"`, `"users"`, `"home"`, `"player"`, `"visual"`, `"settings"`, `"script"`, `"misc"`, `"combat"`, `"world"`, `"close"`, `"minimize"`, `"search"`, `"collapse"`, `"expand"`, `"down"`, `"check"`, `"copy"`, `"link"`, `"discord"`, `"youtube"`, `"external"`, `"activity"`, `"gauge"`, `"refresh"`, `"server"`, `"wifi"`, `"clock"`, `"lock"`, `"shield"`, `"cpu"`, `"flame"`, `"egg"`, `"gift"`, `"save"`, `"folder"`, `"rotate"`, `"package"`, `"star"`, `"trophy"`
