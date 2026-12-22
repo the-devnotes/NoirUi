@@ -36,6 +36,7 @@ Lihat [template_NoirUI.luau](template_NoirUI.luau) untuk contoh lengkap semua ko
 - `Icon` (`string`) — default logo Clipper Hub (`rbxassetid://102269948329032`)
 - `ToggleKey` (`Enum.KeyCode`, opsional) — shortcut PC buka/tutup window
 - `DefaultTabs` (`boolean`, default `true`) — otomatis membuat tab bawaan dengan urutan terkunci: `Community` (1, header + Discord & YouTube card), `Home` (2, Hero profile + nama game, 2×2 Bento `PLAYERS`/`EXECUTOR`/`SESSION`/`ACCOUNT`, + `Rejoin`/`Server Hop`), tab baru selalu di tengah, dan `Settings` selalu paling bawah
+- `StatsHUD` (`boolean`, default `true`) — menampilkan floating pill **FPS + Ping** terpisah (draggable, update `0.5s`)
 - `DiscordUrl` (`string`, opsional) — default `https://discord.gg/qvbU2m8Bvk`
 - `YouTubeUrl` (`string`, opsional) — default `https://youtube.com/@lang-clipper`
 
@@ -44,6 +45,8 @@ Method & properti pada `Window`:
 - `Window:Toggle(state?)` — buka/tutup window ke floating icon
 - `Window:SetMinimized(state)` — minimize / restore window
 - `Window:SetSidebarCollapsed(bool)` — buka/tutup sidebar
+- `Window:CreateStatsHUD(opts?)` — buat floating pill **FPS + Ping** terpisah (`{ Frame, SetVisible(bool), Destroy() }`)
+- `Window:SetStatsHUDVisible(bool)` — tampilkan/sembunyikan floating FPS + Ping HUD
 - `Window:EditOpenButton({ Enabled?, Draggable?, Icon?, Position?, Size? })` — atur tombol floating bulat
 - `Window:Notify(title, text, duration?)` — tampilkan notifikasi
 - `Window:Destroy()` — tutup & bersihkan koneksi

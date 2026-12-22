@@ -1,6 +1,8 @@
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local Stats = game:GetService("Stats")
 local MarketplaceService = game:GetService("MarketplaceService")
 local TeleportService = game:GetService("TeleportService")
 local HttpService = game:GetService("HttpService")
@@ -700,7 +702,180 @@ function NoirUI:CreateWindow(config)
 		return t and t.Elements or nil
 	end
 
+	function self:CreateStatsHUD(opts)
+		opts = opts or {}
+		if self._statsHUD then
+			self._statsHUD.SetVisible(true)
+			return self._statsHUD
+		end
+
+		local Pill = create("Frame", {
+			Name = "NoirStatsHUD",
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = opts.Position or UDim2.new(0.5, 0, 0, 12),
+			Size = UDim2.fromOffset(186, 36),
+			BackgroundColor3 = Theme.Surface,
+			BorderSizePixel = 0,
+			ZIndex = 19,
+			Parent = ScreenGui,
+		})
+		corner(10, Pill)
+		stroke(Pill, Theme.BorderStrong, 1)
+
+		local FpsBox = create("Frame", {
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0, 0, 0, 0),
+			Size = UDim2.new(0.5, -1, 1, 0),
+			ZIndex = 20,
+			Parent = Pill,
+		})
+		makeIcon(FpsBox, "gauge", 13, Theme.TextSecondary, UDim2.new(0, 12, 0.5, 0), Vector2.new(0, 0.5), 21)
+		local FpsLbl = create("TextLabel", {
+			Text = "— FPS",
+			Font = Theme.FontSemibold,
+			TextSize = 11,
+			TextColor3 = Theme.TextPrimary,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0, 30, 0, 0),
+			Size = UDim2.new(1, -34, 1, 0),
+			ZIndex = 21,
+			Parent = FpsBox,
+		})
+
+		create("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(1, 16),
+			BackgroundColor3 = Theme.Border,
+			BackgroundTransparency = Theme.BorderSoft,
+			BorderSizePixel = 0,
+			ZIndex = 20,
+			Parent = Pill,
+		})
+
+		local PingBox = create("Frame", {
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0.5, 1, 0, 0),
+			Size = UDim2.new(0.5, -1, 1, 0),
+			ZIndex = 20,
+			Parent = Pill,
+		})
+		makeIcon(PingBox, "wifi", 13, Theme.TextSecondary, UDim2.new(0, 12, 0.5, 0), Vector2.new(0, 0.5), 21)
+		local PingLbl = create("TextLabel", {
+			Text = "— ms",
+			Font = Theme.FontSemibold,
+			TextSize = 11,
+			TextColor3 = Theme.TextPrimary,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0, 30, 0, 0),
+			Size = UDim2.new(1, -34, 1, 0),
+			ZIndex = 21,
+			Parent = PingBox,
+		})
+
+		local hudConns = {}
+		local function regHud(c)
+			table.insert(hudConns, c)
+			reg(c)
+			return c
+		end
+
+		do
+			local dragging, dragInput, dragStart, startPos = false, nil, nil, nil
+			regHud(Pill.InputBegan:Connect(function(input)
+				if input.UserInputType == Enum.UserInputType.MouseButton1
+					or input.UserInputType == Enum.UserInputType.Touch then
+					dragging = true
+					dragStart = input.Position
+					startPos = Pill.Position
+					local changedConn
+					changedConn = input.Changed:Connect(function()
+						if input.UserInputState == Enum.UserInputState.End then
+							dragging = false
+							if changedConn then changedConn:Disconnect() end
+						end
+					end)
+				end
+			end))
+			regHud(Pill.InputChanged:Connect(function(input)
+				if input.UserInputType == Enum.UserInputType.MouseMovement
+					or input.UserInputType == Enum.UserInputType.Touch then
+					dragInput = input
+				end
+			end))
+			regHud(UserInputService.InputChanged:Connect(function(input)
+				if dragging and input == dragInput then
+					local delta = input.Position - dragStart
+					Pill.Position = UDim2.new(
+						startPos.X.Scale, startPos.X.Offset + delta.X,
+						startPos.Y.Scale, startPos.Y.Offset + delta.Y
+					)
+				end
+			end))
+		end
+
+		local frames = 0
+		local lastTick = os.clock()
+		regHud(RunService.RenderStepped:Connect(function()
+			if not Pill.Visible then return end
+			frames = frames + 1
+			local now = os.clock()
+			local dt = now - lastTick
+			if dt >= 0.5 then
+				local fps = math.floor(frames / dt + 0.5)
+				frames = 0
+				lastTick = now
+				local pingText = "— ms"
+				local ok, pingVal = pcall(function()
+					return Stats.Network.ServerStatsItem["Data Ping"]:GetValue()
+				end)
+				if ok and type(pingVal) == "number" then
+					pingText = math.floor(pingVal + 0.5) .. " ms"
+				end
+				FpsLbl.Text = tostring(fps) .. " FPS"
+				PingLbl.Text = pingText
+			end
+		end))
+
+		local handle = {
+			Frame = Pill,
+			SetVisible = function(v)
+				Pill.Visible = v and true or false
+			end,
+			Destroy = function()
+				for _, c in ipairs(hudConns) do
+					pcall(function() c:Disconnect() end)
+				end
+				hudConns = {}
+				if Pill and Pill.Parent then
+					Pill:Destroy()
+				end
+				self._statsHUD = nil
+			end,
+		}
+		self._statsHUD = handle
+		return handle
+	end
+
+	function self:SetStatsHUDVisible(state)
+		if state then
+			if not self._statsHUD then
+				self:CreateStatsHUD()
+			else
+				self._statsHUD.SetVisible(true)
+			end
+		elseif self._statsHUD then
+			self._statsHUD.SetVisible(false)
+		end
+	end
+
 	tween(Main, { BackgroundTransparency = 0 }, 0.25):Play()
+
+	if config.StatsHUD ~= false then
+		self:CreateStatsHUD()
+	end
 
 	if config.DefaultTabs ~= false then
 		local Community = self:CreateTab("Community", "community")
