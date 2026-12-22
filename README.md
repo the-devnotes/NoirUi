@@ -53,7 +53,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/the-devnotes/NoirUi/m
 - `Icon` (`string`) — default logo Clipper Hub (`rbxassetid://102269948329032`)
 - `ToggleKey` (`Enum.KeyCode`, opsional) — shortcut PC buka/tutup window
 - `StatsHUD` (`boolean`, default `true`) — Watermark HUD monokrom (`FPS • ms` di atas, `discord.gg/LangClipper` di bawah, ikon `activity`, auto-width, drag-only)
-- `PresenceUrl` (`string|false`, opsional) — default `https://clipperhub-loader.vercel.app/api/presence` (polling tiap `20s`); isi `false` atau `""` untuk mematikan
+- `PresenceUrl` (`string|false`, opsional) — default `https://clipperhub-loader.vercel.app/api/presence` (polling tiap `60s`); isi `false` atau `""` untuk mematikan
 - `PeerAlertText` (`string`, opsional) — teks peringatan merah di bawah link Discord saat terdeteksi (default `"Same script detected in server"`)
 - `BackgroundImage` (`string|false`, opsional) — default `bg_v1.jpg` via `getcustomasset` (khusus area `Content`, sidebar & topbar tetap solid); isi `false` atau `""` untuk mematikan
 - `BackgroundImageTransparency` (`number`, default `0.42`)

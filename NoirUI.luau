@@ -1011,7 +1011,7 @@ function NoirUI:CreateWindow(config)
 						self:SetPeerDetected(data.detected == true)
 					end
 				end
-				task.wait(20)
+				task.wait(60)
 			end
 		end)
 	end
