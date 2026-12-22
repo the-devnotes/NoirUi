@@ -409,7 +409,7 @@ function NoirUI:CreateWindow(config)
 		BackgroundColor3 = Theme.Surface,
 		Text = "",
 		AutoButtonColor = false,
-		Visible = false,
+		Visible = true,
 		ClipsDescendants = true,
 		ZIndex = 20,
 		Parent = ScreenGui,
@@ -436,7 +436,7 @@ function NoirUI:CreateWindow(config)
 	local function setMinimized(state)
 		self.Minimized = state and true or false
 		Main.Visible = not self.Minimized
-		OpenBtn.Visible = self.Minimized and openEnabled
+		OpenBtn.Visible = openEnabled
 	end
 
 	function self:SetMinimized(state)
@@ -455,7 +455,7 @@ function NoirUI:CreateWindow(config)
 		cfg = cfg or {}
 		if cfg.Enabled ~= nil then
 			openEnabled = cfg.Enabled and true or false
-			OpenBtn.Visible = self.Minimized and openEnabled
+			OpenBtn.Visible = openEnabled
 		end
 		if cfg.Draggable ~= nil then
 			openDraggable = cfg.Draggable and true or false
@@ -502,7 +502,7 @@ function NoirUI:CreateWindow(config)
 				changedConn = input.Changed:Connect(function()
 					if input.UserInputState == Enum.UserInputState.End then
 						if dragging and not moved then
-							setMinimized(false)
+							setMinimized(not self.Minimized)
 						end
 						dragging = false
 						if changedConn then changedConn:Disconnect() end
