@@ -100,21 +100,41 @@ local function tween(obj, props, time, style, dir)
 end
 
 local Icons = {
-	home     = "⌂",
-	player   = "☺",
-	visual   = "◉",
-	settings = "⚙",
-	script   = "▤",
-	misc     = "◈",
-	combat   = "⚔",
-	world    = "◎",
-	close    = "✕",
-	minimize = "—",
-	search   = "⌕",
-	collapse = "⟨",
-	expand   = "⟩",
-	check    = "✓",
+	home     = "rbxassetid://10723407389",
+	player   = "rbxassetid://10747373176",
+	visual   = "rbxassetid://10723346959",
+	settings = "rbxassetid://10734950309",
+	script   = "rbxassetid://10723367380",
+	misc     = "rbxassetid://10723424505",
+	combat   = "rbxassetid://10734975692",
+	world    = "rbxassetid://10723404337",
+	close    = "rbxassetid://10747384394",
+	minimize = "rbxassetid://10734896206",
+	search   = "rbxassetid://10734943674",
+	collapse = "rbxassetid://10709791281",
+	expand   = "rbxassetid://10709791437",
+	down     = "rbxassetid://10709790948",
+	check    = "rbxassetid://10709790644",
 }
+
+local function makeIcon(parent, iconKey, sizePx, color, pos, anchor, zIndex)
+	local img = iconKey
+	if Icons[iconKey] then
+		img = Icons[iconKey]
+	end
+	return create("ImageLabel", {
+		Name = "Icon",
+		BackgroundTransparency = 1,
+		Image = img or Icons.misc,
+		ImageColor3 = color or Theme.TextSecondary,
+		AnchorPoint = anchor or Vector2.new(0, 0.5),
+		Position = pos or UDim2.new(0, 10, 0.5, 0),
+		Size = UDim2.fromOffset(sizePx or 15, sizePx or 15),
+		ScaleType = Enum.ScaleType.Fit,
+		ZIndex = zIndex or 4,
+		Parent = parent,
+	})
+end
 
 local NoirUI = {}
 NoirUI.__index = NoirUI
@@ -239,12 +259,9 @@ function NoirUI:CreateWindow(config)
 		Parent = TopBar,
 	})
 
-	local function topBarButton(symbol, offsetX, hoverColor)
+	local function topBarButton(iconKey, offsetX, hoverColor)
 		local Btn = create("TextButton", {
-			Text = symbol,
-			Font = Theme.FontMedium,
-			TextSize = 13,
-			TextColor3 = Theme.TextSecondary,
+			Text = "",
 			BackgroundColor3 = Theme.SurfaceLight,
 			BackgroundTransparency = 1,
 			AnchorPoint = Vector2.new(1, 0.5),
@@ -255,17 +272,20 @@ function NoirUI:CreateWindow(config)
 			Parent = TopBar,
 		})
 		corner(7, Btn)
+		local Ic = makeIcon(Btn, iconKey, 14, Theme.TextSecondary, UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5), 5)
 		reg(Btn.MouseEnter:Connect(function()
-			tween(Btn, { BackgroundTransparency = 0, TextColor3 = hoverColor or Theme.TextPrimary }, 0.12):Play()
+			tween(Btn, { BackgroundTransparency = 0 }, 0.12):Play()
+			tween(Ic, { ImageColor3 = hoverColor or Theme.TextPrimary }, 0.12):Play()
 		end))
 		reg(Btn.MouseLeave:Connect(function()
-			tween(Btn, { BackgroundTransparency = 1, TextColor3 = Theme.TextSecondary }, 0.12):Play()
+			tween(Btn, { BackgroundTransparency = 1 }, 0.12):Play()
+			tween(Ic, { ImageColor3 = Theme.TextSecondary }, 0.12):Play()
 		end))
 		return Btn
 	end
 
-	local CloseBtn = topBarButton(Icons.close, -14, Theme.Danger)
-	local MinBtn = topBarButton(Icons.minimize, -46, Theme.TextPrimary)
+	local CloseBtn = topBarButton("close", -14, Theme.Danger)
+	local MinBtn = topBarButton("minimize", -46, Theme.TextPrimary)
 
 	local OpenBtn = create("TextButton", {
 		Name = "NoirOpenButton",
@@ -476,17 +496,7 @@ function NoirUI:CreateWindow(config)
 	corner(7, SearchHolder)
 	stroke(SearchHolder, Theme.BorderSoft)
 
-	create("TextLabel", {
-		Text = Icons.search,
-		Font = Theme.FontMedium,
-		TextSize = 12,
-		TextColor3 = Theme.TextTertiary,
-		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 8, 0, 0),
-		Size = UDim2.fromOffset(16, 30),
-		ZIndex = 3,
-		Parent = SearchHolder,
-	})
+	makeIcon(SearchHolder, "search", 13, Theme.TextTertiary, UDim2.new(0, 9, 0.5, 0), Vector2.new(0, 0.5), 4)
 
 	local SearchBox = create("TextBox", {
 		PlaceholderText = "Cari tab...",
@@ -497,35 +507,48 @@ function NoirUI:CreateWindow(config)
 		PlaceholderColor3 = Theme.TextTertiary,
 		BackgroundTransparency = 1,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		Position = UDim2.new(0, 26, 0, 0),
-		Size = UDim2.new(1, -32, 1, 0),
+		Position = UDim2.new(0, 28, 0, 0),
+		Size = UDim2.new(1, -34, 1, 0),
 		ClearTextOnFocus = false,
 		ZIndex = 3,
 		Parent = SearchHolder,
 	})
 
 	local CollapseBtn = create("TextButton", {
-		Text = Icons.collapse .. "  Collapse",
-		Font = Theme.FontMedium,
-		TextSize = 11,
-		TextColor3 = Theme.TextSecondary,
+		Text = "",
 		BackgroundColor3 = Theme.SurfaceLight,
 		BackgroundTransparency = 1,
-		TextXAlignment = Enum.TextXAlignment.Left,
 		Position = UDim2.new(0, 8, 0, 46),
-		Size = UDim2.new(1, -16, 0, 24),
+		Size = UDim2.new(1, -16, 0, 26),
 		AutoButtonColor = false,
 		ZIndex = 3,
 		Parent = Sidebar,
 	})
 	corner(6, CollapseBtn)
-	local CollapsePad = padding(CollapseBtn, 0, 8, 8, 0, 0)
+
+	local CollapseIcon = makeIcon(CollapseBtn, "collapse", 14, Theme.TextSecondary, UDim2.new(0, 8, 0.5, 0), Vector2.new(0, 0.5), 4)
+	local CollapseLabel = create("TextLabel", {
+		Text = "Collapse",
+		Font = Theme.FontMedium,
+		TextSize = 11,
+		TextColor3 = Theme.TextSecondary,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		BackgroundTransparency = 1,
+		Position = UDim2.new(0, 28, 0, 0),
+		Size = UDim2.new(1, -32, 1, 0),
+		ZIndex = 4,
+		Parent = CollapseBtn,
+	})
 
 	reg(CollapseBtn.MouseEnter:Connect(function()
-		tween(CollapseBtn, { BackgroundTransparency = 0, TextColor3 = Theme.TextPrimary }, 0.12):Play()
+		tween(CollapseBtn, { BackgroundTransparency = 0 }, 0.12):Play()
+		tween(CollapseIcon, { ImageColor3 = Theme.TextPrimary }, 0.12):Play()
+		tween(CollapseLabel, { TextColor3 = Theme.TextPrimary }, 0.12):Play()
 	end))
 	reg(CollapseBtn.MouseLeave:Connect(function()
-		tween(CollapseBtn, { BackgroundTransparency = 1, TextColor3 = Theme.TextSecondary }, 0.12):Play()
+		tween(CollapseBtn, { BackgroundTransparency = 1 }, 0.12):Play()
+		tween(CollapseIcon, { ImageColor3 = Theme.TextSecondary }, 0.12):Play()
+		tween(CollapseLabel, { TextColor3 = Theme.TextSecondary }, 0.12):Play()
 	end))
 
 	local TabListFrame = create("ScrollingFrame", {
@@ -582,21 +605,21 @@ function NoirUI:CreateWindow(config)
 
 		SearchHolder.Visible = not self.SidebarCollapsed
 		if self.SidebarCollapsed then
-			CollapseBtn.Text = Icons.expand
-			CollapseBtn.TextXAlignment = Enum.TextXAlignment.Center
+			CollapseIcon.Image = Icons.expand
+			CollapseIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+			CollapseIcon.Position = UDim2.fromScale(0.5, 0.5)
+			CollapseLabel.Visible = false
 			CollapseBtn.Position = UDim2.new(0, 8, 0, 10)
-			CollapsePad.PaddingLeft = UDim.new(0, 0)
-			CollapsePad.PaddingRight = UDim.new(0, 0)
-			TabListFrame.Position = UDim2.new(0, 6, 0, 42)
-			TabListFrame.Size = UDim2.new(1, -12, 1, -50)
+			TabListFrame.Position = UDim2.new(0, 6, 0, 44)
+			TabListFrame.Size = UDim2.new(1, -12, 1, -52)
 		else
-			CollapseBtn.Text = Icons.collapse .. "  Collapse"
-			CollapseBtn.TextXAlignment = Enum.TextXAlignment.Left
+			CollapseIcon.Image = Icons.collapse
+			CollapseIcon.AnchorPoint = Vector2.new(0, 0.5)
+			CollapseIcon.Position = UDim2.new(0, 8, 0.5, 0)
+			CollapseLabel.Visible = true
 			CollapseBtn.Position = UDim2.new(0, 8, 0, 46)
-			CollapsePad.PaddingLeft = UDim.new(0, 8)
-			CollapsePad.PaddingRight = UDim.new(0, 8)
-			TabListFrame.Position = UDim2.new(0, 6, 0, 76)
-			TabListFrame.Size = UDim2.new(1, -12, 1, -84)
+			TabListFrame.Position = UDim2.new(0, 6, 0, 78)
+			TabListFrame.Size = UDim2.new(1, -12, 1, -86)
 		end
 
 		for _, t in ipairs(self.Tabs) do
@@ -640,8 +663,6 @@ function NoirUI:CreateWindow(config)
 end
 
 function NoirUI:CreateTab(name, iconKey)
-	local icon = Icons[iconKey] or Icons.misc
-
 	local TabButton = create("TextButton", {
 		Name = name .. "_TabBtn",
 		Size = UDim2.new(1, 0, 0, 34),
@@ -654,19 +675,15 @@ function NoirUI:CreateTab(name, iconKey)
 	})
 	corner(7, TabButton)
 
-	local IconLabel = create("TextLabel", {
-		Name = "Icon",
-		Text = icon,
-		Font = Theme.FontMedium,
-		TextSize = 14,
-		TextColor3 = Theme.TextSecondary,
-		BackgroundTransparency = 1,
-		AnchorPoint = self.SidebarCollapsed and Vector2.new(0.5, 0.5) or Vector2.new(0, 0.5),
-		Position = self.SidebarCollapsed and UDim2.fromScale(0.5, 0.5) or UDim2.new(0, 10, 0.5, 0),
-		Size = UDim2.fromOffset(18, 18),
-		ZIndex = 4,
-		Parent = TabButton,
-	})
+	local IconLabel = makeIcon(
+		TabButton,
+		iconKey or "misc",
+		15,
+		Theme.TextSecondary,
+		self.SidebarCollapsed and UDim2.fromScale(0.5, 0.5) or UDim2.new(0, 10, 0.5, 0),
+		self.SidebarCollapsed and Vector2.new(0.5, 0.5) or Vector2.new(0, 0.5),
+		4
+	)
 
 	local TabLabel = create("TextLabel", {
 		Text = name,
@@ -728,13 +745,13 @@ function NoirUI:CreateTab(name, iconKey)
 			t.Page.Visible = false
 			tween(t.Button, { BackgroundTransparency = 1 }, 0.15):Play()
 			tween(t.Label, { TextColor3 = Theme.TextSecondary }, 0.15):Play()
-			tween(t.Icon, { TextColor3 = Theme.TextSecondary }, 0.15):Play()
+			tween(t.Icon, { ImageColor3 = Theme.TextSecondary }, 0.15):Play()
 			tween(t.Indicator, { Size = UDim2.new(0, 2, 0, 0) }, 0.15):Play()
 		end
 		Page.Visible = true
 		tween(TabButton, { BackgroundTransparency = 0 }, 0.15):Play()
 		tween(TabLabel, { TextColor3 = Theme.TextPrimary }, 0.15):Play()
-		tween(IconLabel, { TextColor3 = Theme.TextPrimary }, 0.15):Play()
+		tween(IconLabel, { ImageColor3 = Theme.TextPrimary }, 0.15):Play()
 		tween(ActiveIndicator, { Size = UDim2.new(0, 2, 0, 18) }, 0.15):Play()
 		self.CurrentTab = name
 	end
@@ -967,10 +984,11 @@ function NoirUI:CreateTab(name, iconKey)
 		})
 
 		local SelectedLabel = create("TextLabel", {
-			Text = default .. "  ▾", Font = Theme.FontMedium, TextSize = 12, TextColor3 = Theme.TextSecondary,
+			Text = default, Font = Theme.FontMedium, TextSize = 12, TextColor3 = Theme.TextSecondary,
 			TextXAlignment = Enum.TextXAlignment.Right, BackgroundTransparency = 1,
-			Position = UDim2.new(0, 0, 0, 0), Size = UDim2.new(1, -14, 1, 0), Parent = Holder,
+			Position = UDim2.new(0, 0, 0, 0), Size = UDim2.new(1, -30, 1, 0), Parent = Holder,
 		})
+		makeIcon(Holder, "down", 13, Theme.TextSecondary, UDim2.new(1, -12, 0.5, 0), Vector2.new(1, 0.5), 6)
 
 		local OpenBtn = create("TextButton", {
 			Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0), ZIndex = 5, Parent = Holder,
@@ -995,7 +1013,7 @@ function NoirUI:CreateTab(name, iconKey)
 			OptBtn.MouseEnter:Connect(function() tween(OptBtn, { BackgroundTransparency = 0.85 }, 0.1):Play() end)
 			OptBtn.MouseLeave:Connect(function() tween(OptBtn, { BackgroundTransparency = 1 }, 0.1):Play() end)
 			OptBtn.Activated:Connect(function()
-				SelectedLabel.Text = opt .. "  ▾"
+				SelectedLabel.Text = opt
 				open = false
 				ListHolder.Visible = false
 				if flag then NoirUI.Flags[flag] = opt end
@@ -1004,7 +1022,7 @@ function NoirUI:CreateTab(name, iconKey)
 		end
 
 		if flag then NoirUI.Flags[flag] = default end
-		return { Set = function(v) SelectedLabel.Text = v .. "  ▾" end }
+		return { Set = function(v) SelectedLabel.Text = v end }
 	end
 
 	function Elements:AddInput(text, placeholder, callback, flag)
