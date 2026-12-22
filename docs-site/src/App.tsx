@@ -76,20 +76,34 @@ Sec:Add(function(s)
 end)`;
 
 const ICON_KEYS = [
-  "community", "users", "home", "player", "visual", "settings",
+  "home", "community", "users", "player", "visual", "settings",
   "script", "misc", "combat", "world", "close", "minimize",
   "search", "collapse", "expand", "down", "check", "copy",
   "link", "discord", "youtube", "external", "activity", "gauge",
-  "refresh", "server", "wifi", "clock", "lock", "shield", "cpu", "flame",
+  "refresh", "server", "wifi", "clock", "lock", "shield",
+  "cpu", "flame", "egg", "gift", "save", "folder",
+  "rotate", "package", "star", "trophy", "alertTriangle", "anchor",
+  "archive", "award", "axe", "barChart", "bell", "bomb",
+  "bookmark", "bot", "box", "bug", "calendar", "camera",
+  "car", "cloud", "code", "coins", "compass", "crosshair",
+  "crown", "database", "dollar", "download", "filter", "flag",
+  "gamepad", "gem", "ghost", "grid", "hammer", "heart",
+  "help", "hourglass", "image", "info", "key", "list",
+  "logOut", "magnet", "mail", "map", "mapPin", "menu",
+  "moon", "mountain", "music", "navigation", "pieChart", "plane",
+  "plus", "power", "rocket", "send", "share", "shoppingBag",
+  "shoppingCart", "skull", "sliders", "snowflake", "sun", "target",
+  "terminal", "timer", "trash", "trees", "trendingUp", "unlock",
+  "upload", "volume", "wallet", "wind", "wrench",
 ];
 
 const API_ITEMS = [
   { name: "CreateWindow(config)", desc: "Creates responsive window, locked default tabs, StatsHUD, and 10px floating button." },
   { name: "CreateTab(name, iconKey)", desc: "Adds a tab between Home and Settings (Community=1, Home=2, Settings=9999)." },
   { name: "GetTab(name)", desc: "Returns Elements builder for an existing tab (e.g. Community, Home, Settings)." },
-  { name: "SetMinimized(state) / Toggle()", desc: "Minimizes window into the draggable 10px rounded floating toggle button." },
+  { name: "SetMinimized(state) / Toggle()", desc: "Toggles window visibility while keeping the 10px floating button always visible." },
   { name: "SetSidebarCollapsed(bool)", desc: "Expands or collapses the icon-centered scrollable sidebar." },
-  { name: "SetStatsHUDVisible(bool)", desc: "Shows or hides the monochrome activity watermark HUD." },
+  { name: "SetStatsHUDVisible(bool)", desc: "Shows or hides the StatsHUD watermark behind the window (ZIndex = 1)." },
   { name: "SetPeerDetected(bool, text?)", desc: "Displays or hides the red peer warning below discord.gg/LangClipper." },
   { name: "SetBackgroundImage(src, trans?)", desc: "Sets or clears the Content-only background image (Sidebar stays solid)." },
   { name: "Dialog(opts)", desc: "Opens a monochrome confirmation modal overlay inside Main." },
