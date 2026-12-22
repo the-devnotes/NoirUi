@@ -101,18 +101,24 @@ end
 
 local function getDeviceScale()
 	local camera = workspace.CurrentCamera
-	local w = 1920
+	local w, h = 1920, 1080
 	if camera then
 		local ok, vp = pcall(function() return camera.ViewportSize end)
-		if ok and vp then w = vp.X end
+		if ok and vp then
+			w, h = vp.X, vp.Y
+		end
 	end
+	local scale = 1.0
+	local device = "desktop"
 	if w <= 500 then
-		return 0.74, "mobile"
+		scale, device = 0.74, "mobile"
 	elseif w <= 1100 then
-		return 0.89, "tablet"
-	else
-		return 1.0, "desktop"
+		scale, device = 0.89, "tablet"
 	end
+	local fitW = (w - 24) / 640
+	local fitH = (h - 24) / 440
+	scale = math.clamp(math.min(scale, fitW, fitH), 0.55, 1.0)
+	return scale, device
 end
 
 local function create(class, props, children)
@@ -671,8 +677,8 @@ function NoirUI:CreateWindow(config)
 	local BgImage = create("ImageLabel", {
 		Name = "ContentBackground",
 		BackgroundTransparency = 1,
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.fromScale(0.5, 1),
 		Size = UDim2.fromScale(1, 1),
 		ScaleType = Enum.ScaleType.Fit,
 		Image = "",
@@ -1348,7 +1354,7 @@ function NoirUI:CreateTab(name, iconKey)
 		ZIndex = 2,
 		Parent = self.Content,
 	})
-	padding(Page, 16)
+	padding(Page, 16, 16, 16, 16, 20)
 	create("UIListLayout", {
 		Padding = UDim.new(0, 8),
 		SortOrder = Enum.SortOrder.LayoutOrder,
