@@ -115,8 +115,8 @@ local function getDeviceScale()
 	elseif w <= 1100 then
 		scale, device = 0.89, "tablet"
 	end
-	local fitW = (w - 24) / 640
-	local fitH = (h - 24) / 440
+	local fitW = (w - 28) / 640
+	local fitH = (h - 56) / 440
 	scale = math.clamp(math.min(scale, fitW, fitH), 0.55, 1.0)
 	return scale, device
 end
@@ -650,11 +650,14 @@ function NoirUI:CreateWindow(config)
 		ZIndex = 3,
 		Parent = Sidebar,
 	})
-	create("UIListLayout", {
+	local TabListLayout = create("UIListLayout", {
 		Padding = UDim.new(0, 3),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 		Parent = TabListFrame,
 	})
+	reg(TabListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+		TabListFrame.CanvasSize = UDim2.fromOffset(0, TabListLayout.AbsoluteContentSize.Y + 16)
+	end))
 
 	local Content = create("Frame", {
 		Name = "Content",
@@ -1354,12 +1357,15 @@ function NoirUI:CreateTab(name, iconKey)
 		ZIndex = 2,
 		Parent = self.Content,
 	})
-	padding(Page, 16, 16, 16, 16, 20)
-	create("UIListLayout", {
+	padding(Page, 16, 16, 16, 16, 28)
+	local PageLayout = create("UIListLayout", {
 		Padding = UDim.new(0, 8),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 		Parent = Page,
 	})
+	table.insert(Window._connections, PageLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+		Page.CanvasSize = UDim2.fromOffset(0, PageLayout.AbsoluteContentSize.Y + 48)
+	end))
 
 	local tabObj = {
 		Name = name,
