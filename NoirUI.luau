@@ -745,16 +745,142 @@ function NoirUI:CreateWindow(opts)
 		_firstTab = true,
 	}, NoirUI)
 
+	local openBtn = new("TextButton", {
+		Name = "NoirOpenButton",
+		BackgroundColor3 = Theme.Surface,
+		Position = UDim2.new(0, 18, 0.5, -22),
+		Size = UDim2.new(0, 44, 0, 44),
+		Text = "",
+		AutoButtonColor = false,
+		Visible = false,
+		ZIndex = 10,
+		Parent = screenGui,
+	})
+	local openCorner = corner(openBtn, Theme.CornerRadiusLg)
+	local openStroke = stroke(openBtn)
+	local openIcon = renderIcon(
+		openBtn,
+		opts.Icon or "home",
+		UDim2.new(0, 20, 0, 20),
+		Theme.TextPrimary,
+		UDim2.new(0.5, -10, 0.5, -10)
+	)
+	local openEnabled = true
+	local openDraggable = true
+	local minimized = false
+
+	local function setMinimized(state)
+		minimized = state and true or false
+		main.Visible = not minimized
+		openBtn.Visible = minimized and openEnabled
+	end
+
+	function window:SetVisible(v)
+		setMinimized(not v)
+	end
+
+	function window:Toggle()
+		setMinimized(not minimized)
+	end
+
+	function window:EditOpenButton(cfg)
+		cfg = cfg or {}
+		if cfg.Enabled ~= nil then
+			openEnabled = cfg.Enabled and true or false
+			openBtn.Visible = minimized and openEnabled
+		end
+		if cfg.Draggable ~= nil then
+			openDraggable = cfg.Draggable and true or false
+		end
+		if cfg.Size then
+			openBtn.Size = cfg.Size
+		end
+		if cfg.Position then
+			openBtn.Position = cfg.Position
+		end
+		if cfg.CornerRadius then
+			openCorner.CornerRadius = cfg.CornerRadius
+		end
+		if cfg.StrokeThickness then
+			openStroke.Thickness = cfg.StrokeThickness
+		end
+		if cfg.Icon then
+			if openIcon then openIcon:Destroy() end
+			openIcon = renderIcon(
+				openBtn,
+				cfg.Icon,
+				UDim2.new(0, 20, 0, 20),
+				Theme.TextPrimary,
+				UDim2.new(0.5, -10, 0.5, -10)
+			)
+		end
+	end
+
+	window.OpenButton = openBtn
+
+	registerConn(openBtn.MouseEnter:Connect(function()
+		tween(openBtn, { BackgroundColor3 = Theme.SurfaceAlt }, Theme.TweenFast)
+	end))
+	registerConn(openBtn.MouseLeave:Connect(function()
+		tween(openBtn, { BackgroundColor3 = Theme.Surface }, Theme.TweenFast)
+	end))
+
+	local dragThreshold = 10
+	local dragging, moved, dragInput, dragStart, startPos = false, false, nil, nil, nil
+	registerConn(openBtn.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			moved = false
+			dragStart = input.Position
+			startPos = openBtn.Position
+			local changedConn
+			changedConn = input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					if dragging and not moved then
+						setMinimized(false)
+					end
+					dragging = false
+					if changedConn then changedConn:Disconnect() end
+				end
+			end)
+		end
+	end))
+	registerConn(openBtn.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseMovement
+			or input.UserInputType == Enum.UserInputType.Touch then
+			dragInput = input
+		end
+	end))
+	registerConn(UserInputService.InputChanged:Connect(function(input)
+		if dragging and openDraggable and input == dragInput then
+			local delta = input.Position - dragStart
+			if not moved and delta.Magnitude >= dragThreshold then
+				moved = true
+			end
+			if moved then
+				openBtn.Position = UDim2.new(
+					startPos.X.Scale, startPos.X.Offset + delta.X,
+					startPos.Y.Scale, startPos.Y.Offset + delta.Y
+				)
+			end
+		end
+	end))
+
+	if opts.ToggleKey then
+		registerConn(UserInputService.InputBegan:Connect(function(input, gameProcessed)
+			if not gameProcessed and input.KeyCode == opts.ToggleKey then
+				setMinimized(not minimized)
+			end
+		end))
+	end
+
 	closeBtn.MouseButton1Click:Connect(function()
 		screenGui:Destroy()
 	end)
 
-	local minimized = false
 	minimizeBtn.MouseButton1Click:Connect(function()
-		minimized = not minimized
-		tween(main, { Size = minimized and UDim2.new(0, Theme.WindowSize.X.Offset, 0, 48) or Theme.WindowSize })
-		sidebar.Visible = not minimized
-		body.Visible = not minimized
+		setMinimized(true)
 	end)
 
 	return window
