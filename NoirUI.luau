@@ -248,8 +248,8 @@ function NoirUI:CreateWindow(config)
 	ScreenGui:SetAttribute("Running", true)
 	self.ScreenGui = ScreenGui
 
-	local winW = math.floor(520 * scale)
-	local winH = math.floor(340 * scale)
+	local winW = math.floor(640 * scale)
+	local winH = math.floor(440 * scale)
 
 	local Main = create("Frame", {
 		Name = "Main",
@@ -265,8 +265,8 @@ function NoirUI:CreateWindow(config)
 	corner(12, Main)
 	stroke(Main, Theme.BorderStrong, 1)
 	create("UISizeConstraint", {
-		MinSize = Vector2.new(320, 240),
-		MaxSize = Vector2.new(640, 440),
+		MinSize = Vector2.new(340, 280),
+		MaxSize = Vector2.new(780, 540),
 		Parent = Main,
 	})
 
@@ -544,7 +544,7 @@ function NoirUI:CreateWindow(config)
 		Parent = Main,
 	})
 
-	local sidebarWExpanded = math.floor(136 * scale)
+	local sidebarWExpanded = math.floor(156 * scale)
 	local sidebarWCollapsed = 52
 
 	local Sidebar = create("Frame", {
@@ -654,7 +654,7 @@ function NoirUI:CreateWindow(config)
 		Name = "Content",
 		Position = UDim2.new(0, sidebarWExpanded, 0, 0),
 		Size = UDim2.new(1, -sidebarWExpanded, 1, 0),
-		BackgroundColor3 = Theme.Surface,
+		BackgroundColor3 = Color3.fromRGB(0, 0, 0),
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 		ZIndex = 1,
@@ -671,8 +671,10 @@ function NoirUI:CreateWindow(config)
 	local BgImage = create("ImageLabel", {
 		Name = "ContentBackground",
 		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromScale(1, 1),
-		ScaleType = Enum.ScaleType.Crop,
+		ScaleType = Enum.ScaleType.Fit,
 		Image = "",
 		ImageTransparency = config.BackgroundImageTransparency or 0.42,
 		Visible = false,
