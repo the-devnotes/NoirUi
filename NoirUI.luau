@@ -294,6 +294,7 @@ function NoirUI:CreateWindow(config)
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 		BackgroundTransparency = 1,
+		ZIndex = 10,
 		Parent = ScreenGui,
 	})
 	corner(12, Main)
@@ -830,7 +831,7 @@ function NoirUI:CreateWindow(config)
 			BackgroundColor3 = Theme.Surface,
 			BorderSizePixel = 0,
 			Active = true,
-			ZIndex = 25,
+			ZIndex = 1,
 			Parent = ScreenGui,
 		})
 		corner(12, Pill)
