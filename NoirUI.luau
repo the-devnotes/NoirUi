@@ -99,6 +99,8 @@ local Theme = {
 	CornerRadiusSm  = UDim.new(0, 9),
 	CornerRadiusLg  = UDim.new(0, 18),
 	StrokeThickness = 1,
+	CardTransparency   = 0.34,
+	StrokeTransparency = 0.45,
 
 	TweenFast = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 	TweenInfo = TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
@@ -121,10 +123,7 @@ NoirUI.Theme = Theme
 local Icons = {
 	home        = "rbxasset://textures/ui/TopBar/homeIcon.png",
 	settings    = "rbxasset://textures/ui/Settings/menuBarIcons/gearIconWhite.png",
-	play        = "rbxasset://textures/ui/TopBar/chatOffIcon.png", -- fallback shape netral
 	close       = "rbxasset://textures/ui/TopBar/closeButton.png",
-	minus       = "rbxasset://textures/ui/TopBar/byteCopy.png",
-	chevronDown = "rbxasset://textures/ui/TopBar/chatOnIcon.png",
 	search      = "rbxasset://textures/ui/TopBar/searchIcon.png",
 	chat        = "rbxasset://textures/ui/TopBar/chatOnIcon.png",
 	backpack    = "rbxasset://textures/ui/TopBar/inventoryIcon.png",
@@ -137,14 +136,17 @@ local Icons = {
 -- padanan asset Roblox resmi (activity, gauge FPS, wifi ping, dsb).
 -- Glyph TIDAK PERNAH blank karena dirender sebagai teks biasa, bukan image.
 local Glyphs = {
-	activity = "◆",
-	gauge    = "▲",
-	wifi     = "▮▮▮",
-	bolt     = "⚡",
-	shield   = "◈",
-	info     = "ℹ",
-	dot      = "●",
-	menu     = "≡",
+	activity    = "◆",
+	gauge       = "▲",
+	wifi        = "▮▮▮",
+	bolt        = "⚡",
+	shield      = "◈",
+	info        = "ℹ",
+	dot         = "●",
+	menu        = "≡",
+	play        = "▶",
+	minus       = "−",
+	chevronDown = "▾",
 }
 
 NoirUI.Icons = Icons
@@ -170,10 +172,11 @@ local function corner(parent, radius)
 	return new("UICorner", { CornerRadius = radius or Theme.CornerRadius, Parent = parent })
 end
 
-local function stroke(parent, color, thickness)
+local function stroke(parent, color, thickness, transparency)
 	return new("UIStroke", {
 		Color = color or Theme.Stroke,
 		Thickness = thickness or Theme.StrokeThickness,
+		Transparency = transparency or 0,
 		Parent = parent,
 	})
 end
@@ -853,7 +856,7 @@ function NoirUI:CreateWindow(opts)
 		Size = UDim2.fromScale(1, 1),
 		ScaleType = Enum.ScaleType.Crop,
 		Image = "",
-		ImageTransparency = opts.BackgroundImageTransparency or 0.72,
+		ImageTransparency = opts.BackgroundImageTransparency or 0.35,
 		Visible = false,
 		ZIndex = 1,
 		Parent = body,
@@ -938,23 +941,27 @@ function NoirUI:CreateWindow(opts)
 	local openBtn = new("TextButton", {
 		Name = "NoirOpenButton",
 		BackgroundColor3 = Theme.Surface,
-		Position = UDim2.new(0, 18, 0.5, -22),
-		Size = UDim2.new(0, 44, 0, 44),
+		Position = UDim2.new(0, 18, 0.5, -23),
+		Size = UDim2.new(0, 46, 0, 46),
 		Text = "",
 		AutoButtonColor = false,
 		Visible = false,
+		ClipsDescendants = true,
 		ZIndex = 10,
 		Parent = screenGui,
 	})
 	local openCorner = corner(openBtn, UDim.new(1, 0))
-	local openStroke = stroke(openBtn)
+	local openStroke = stroke(openBtn, Theme.Stroke, 1, 0.25)
 	local openIcon = renderIcon(
 		openBtn,
 		windowIcon,
-		UDim2.new(0, 24, 0, 24),
+		UDim2.new(0, 34, 0, 34),
 		Theme.TextPrimary,
-		UDim2.new(0.5, -12, 0.5, -12)
+		UDim2.new(0.5, -17, 0.5, -17)
 	)
+	if openIcon and openIcon:IsA("ImageLabel") then
+		corner(openIcon, UDim.new(1, 0))
+	end
 	local openEnabled = true
 	local openDraggable = true
 	local minimized = false
@@ -1180,7 +1187,7 @@ function NoirUI:AddSection(title)
 		Size = UDim2.new(1, 0, 0, 16),
 		Font = Theme.FontBold,
 		Text = (title or "Section"):upper(),
-		TextColor3 = Theme.TextDisabled,
+		TextColor3 = Theme.TextSecondary,
 		TextSize = 11,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Parent = container,
@@ -1211,13 +1218,14 @@ function NoirUI:AddButton(opts)
 	opts = opts or {}
 	local card = new("TextButton", {
 		BackgroundColor3 = Theme.Surface,
+		BackgroundTransparency = Theme.CardTransparency,
 		Size = UDim2.new(1, 0, 0, 42),
 		AutoButtonColor = false,
 		Text = "",
 		Parent = self.Page,
 	})
 	corner(card)
-	stroke(card)
+	stroke(card, Theme.Stroke, 1, Theme.StrokeTransparency)
 
 	local xOffset = 14
 	if opts.Icon then
@@ -1256,11 +1264,12 @@ function NoirUI:AddToggle(opts)
 
 	local card = new("Frame", {
 		BackgroundColor3 = Theme.Surface,
+		BackgroundTransparency = Theme.CardTransparency,
 		Size = UDim2.new(1, 0, 0, 42),
 		Parent = self.Page,
 	})
 	corner(card)
-	stroke(card)
+	stroke(card, Theme.Stroke, 1, Theme.StrokeTransparency)
 
 	local xOffset = 14
 	if opts.Icon then
@@ -1327,11 +1336,12 @@ function NoirUI:AddSlider(opts)
 
 	local card = new("Frame", {
 		BackgroundColor3 = Theme.Surface,
+		BackgroundTransparency = Theme.CardTransparency,
 		Size = UDim2.new(1, 0, 0, 56),
 		Parent = self.Page,
 	})
 	corner(card)
-	stroke(card)
+	stroke(card, Theme.Stroke, 1, Theme.StrokeTransparency)
 	new("UIPadding", {
 		PaddingTop = UDim.new(0, 8), PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14),
 		Parent = card,
@@ -1417,12 +1427,13 @@ function NoirUI:AddDropdown(opts)
 
 	local card = new("Frame", {
 		BackgroundColor3 = Theme.Surface,
+		BackgroundTransparency = Theme.CardTransparency,
 		ClipsDescendants = true,
 		Size = UDim2.new(1, 0, 0, 42),
 		Parent = self.Page,
 	})
 	corner(card)
-	stroke(card)
+	stroke(card, Theme.Stroke, 1, Theme.StrokeTransparency)
 
 	local head = new("TextButton", {
 		BackgroundTransparency = 1,
